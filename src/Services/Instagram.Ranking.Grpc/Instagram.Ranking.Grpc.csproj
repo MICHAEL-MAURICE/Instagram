@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <Description>Feed ranking service (gRPC): weighted relevance and chronological algorithms over cached viewer features.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Grpc.AspNetCore" />
+  </ItemGroup>
+  <ItemGroup>
+    <Protobuf Include="..\..\BuildingBlocks\Instagram.Contracts\Protos\ranking.proto" GrpcServices="Server" Link="Protos\ranking.proto" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Instagram.Social.Data\Instagram.Social.Data.csproj" />
+  </ItemGroup>
+</Project>

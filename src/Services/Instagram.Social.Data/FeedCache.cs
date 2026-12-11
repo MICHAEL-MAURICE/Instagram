@@ -28,6 +28,8 @@ public sealed class FeedCache(RedisCircuit redis, IOptions<FeedOptions> options)
         return 1
         """);
 
+    public bool IsAvailable => redis.IsAvailable;
+
     public static RedisKey FeedKey(Guid viewer) => $"feed:{viewer:N}";
     public static RedisKey PageKey(Guid viewer) => $"feedpage:{viewer:N}";
 
