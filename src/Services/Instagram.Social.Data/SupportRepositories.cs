@@ -91,7 +91,7 @@ public sealed class StoryRepository(CassandraSessionProvider db)
 }
 
 /// <summary>Direct messages (extension): deterministic conversation id per user pair, 30-day buckets.</summary>
-public sealed class MessageRepository(CassandraSessionProvider db)
+public sealed class MessageRepository(CassandraSessionProvider db, CassandraOutbox outbox)
 {
     public static Guid ConversationId(Guid a, Guid b)
     {
@@ -110,12 +110,14 @@ public sealed class MessageRepository(CassandraSessionProvider db)
         var id = messageId ?? Buckets.NewTimeUuid();
         var at = Buckets.TimeOf(id);
         var preview = body.Length > 60 ? body[..60] : body;
-        var batch = new BatchStatement().SetBatchType(BatchType.Logged);
-        batch.Add((await db.PrepareAsync("INSERT INTO messages_by_conversation (conversation_id, bucket, message_id, sender_id, body) VALUES (?,?,?,?,?)")).Bind(conv, Buckets.Time(at, Buckets.MessageDays), id, sender, body));
         var convStmt = await db.PrepareAsync("INSERT INTO conversations_by_user (user_id, conversation_id, other_user_id, last_message_at, last_preview) VALUES (?,?,?,?,?)");
-        batch.Add(convStmt.Bind(sender, conv, recipient, at, preview));
-        batch.Add(convStmt.Bind(recipient, conv, sender, at, preview));
-        await db.ExecuteAsync(batch.SetConsistencyLevel(ConsistencyLevel.LocalQuorum).SetIdempotence(true), "dm.send");
+        // Message rows + both inbox rows + DirectMessageSent event: one logged batch.
+        await outbox.ExecuteAtomicAsync("dm.send",
+        [
+            (await db.PrepareAsync("INSERT INTO messages_by_conversation (conversation_id, bucket, message_id, sender_id, body) VALUES (?,?,?,?,?)")).Bind(conv, Buckets.Time(at, Buckets.MessageDays), id, sender, body),
+            convStmt.Bind(sender, conv, recipient, at, preview),
+            convStmt.Bind(recipient, conv, sender, at, preview)
+        ], new Instagram.Contracts.DirectMessageSent(conv, id, sender, recipient, preview, at));
         return new DirectMessage(id, conv, sender, body, at);
     }
 

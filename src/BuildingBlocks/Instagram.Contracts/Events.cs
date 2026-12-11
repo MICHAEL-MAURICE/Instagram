@@ -8,7 +8,7 @@ public sealed record UserRegistered(Guid UserId, string Username, string Display
 
 // ---------------- Upload / Media ----------------
 [EventType("upload.completed")]
-public sealed record UploadCompleted(Guid SessionId, Guid MediaId, Guid OwnerId, long SizeBytes, string Sha256) : IIntegrationEvent;
+public sealed record UploadCompleted(Guid SessionId, Guid MediaId, Guid OwnerId, MediaKind Kind, string ContentType, long SizeBytes, string Sha256) : IIntegrationEvent;
 
 /// <summary>Command-style event consumed by media workers. Object key points into the quarantine bucket.</summary>
 [EventType("media.processing-requested")]
