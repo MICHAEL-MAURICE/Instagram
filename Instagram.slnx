@@ -6,13 +6,18 @@
     <Project Path="src/BuildingBlocks/Instagram.Contracts/Instagram.Contracts.csproj" />
   </Folder>
   <Folder Name="/src/Services/">
+    <Project Path="src/Services/Instagram.Feed.Api/Instagram.Feed.Api.csproj" />
     <Project Path="src/Services/Instagram.Feed.Core/Instagram.Feed.Core.csproj" />
     <Project Path="src/Services/Instagram.Identity.Api/Instagram.Identity.Api.csproj" />
+    <Project Path="src/Services/Instagram.Notifications.Api/Instagram.Notifications.Api.csproj" />
+    <Project Path="src/Services/Instagram.Ranking.Grpc/Instagram.Ranking.Grpc.csproj" />
     <Project Path="src/Services/Instagram.Social.Api/Instagram.Social.Api.csproj" />
     <Project Path="src/Services/Instagram.Social.Data/Instagram.Social.Data.csproj" />
     <Project Path="src/Services/Instagram.Upload.Api/Instagram.Upload.Api.csproj" />
   </Folder>
   <Folder Name="/src/Workers/">
+    <Project Path="src/Workers/Instagram.FanOut.Worker/Instagram.FanOut.Worker.csproj" />
+    <Project Path="src/Workers/Instagram.Maintenance.Worker/Instagram.Maintenance.Worker.csproj" />
     <Project Path="src/Workers/Instagram.Media.Processing/Instagram.Media.Processing.csproj" />
     <Project Path="src/Workers/Instagram.Media.Worker/Instagram.Media.Worker.csproj" />
   </Folder>

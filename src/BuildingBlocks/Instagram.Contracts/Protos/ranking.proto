@@ -1,0 +1,37 @@
+syntax = "proto3";
+
+option csharp_namespace = "Instagram.Ranking.Protos";
+
+package instagram.ranking.v1;
+
+// Internal service-to-service contract (gRPC over HTTP/2). The feed service calls Rank with a
+// deadline; on timeout/error it falls back to chronological order (graceful degradation).
+service Ranker {
+  rpc Rank (RankRequest) returns (RankResponse);
+}
+
+message RankCandidate {
+  string post_id = 1;
+  string author_id = 2;
+  int64 created_unix_ms = 3;
+  int64 likes = 4;
+  int64 comments = 5;
+  string media_kind = 6;
+}
+
+message RankRequest {
+  string viewer_id = 1;
+  string algorithm = 2;
+  repeated RankCandidate candidates = 3;
+}
+
+message ScoredPost {
+  string post_id = 1;
+  double score = 2;
+}
+
+message RankResponse {
+  string algorithm = 1;
+  repeated ScoredPost results = 2;
+  bool features_cached = 3;
+}

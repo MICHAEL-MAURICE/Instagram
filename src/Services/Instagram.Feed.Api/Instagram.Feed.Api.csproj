@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <Description>Feed read service: push/pull/hybrid candidate generation, celebrity merge-on-read, visibility filtering, ranking with fallback.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Grpc.Net.ClientFactory" />
+    <PackageReference Include="Google.Protobuf" />
+    <PackageReference Include="Grpc.Tools" PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup>
+    <Protobuf Include="..\..\BuildingBlocks\Instagram.Contracts\Protos\ranking.proto" GrpcServices="Client" Link="Protos\ranking.proto" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Instagram.Social.Data\Instagram.Social.Data.csproj" />
+  </ItemGroup>
+</Project>
