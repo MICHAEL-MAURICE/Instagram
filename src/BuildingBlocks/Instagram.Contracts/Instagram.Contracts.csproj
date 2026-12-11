@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>Integration-event contracts and shared DTOs. No infrastructure dependencies.</Description>
+  </PropertyGroup>
+</Project>
