@@ -8,7 +8,12 @@
   <Folder Name="/src/Services/">
     <Project Path="src/Services/Instagram.Feed.Core/Instagram.Feed.Core.csproj" />
     <Project Path="src/Services/Instagram.Identity.Api/Instagram.Identity.Api.csproj" />
+    <Project Path="src/Services/Instagram.Social.Api/Instagram.Social.Api.csproj" />
     <Project Path="src/Services/Instagram.Social.Data/Instagram.Social.Data.csproj" />
     <Project Path="src/Services/Instagram.Upload.Api/Instagram.Upload.Api.csproj" />
+  </Folder>
+  <Folder Name="/src/Workers/">
+    <Project Path="src/Workers/Instagram.Media.Processing/Instagram.Media.Processing.csproj" />
+    <Project Path="src/Workers/Instagram.Media.Worker/Instagram.Media.Worker.csproj" />
   </Folder>
 </Solution>

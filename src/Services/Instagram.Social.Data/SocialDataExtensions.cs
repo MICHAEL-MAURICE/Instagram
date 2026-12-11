@@ -28,6 +28,8 @@ public static class SocialDataExtensions
         services.AddSingleton<MessageRepository>();
         services.AddSingleton<FeedCache>();
         services.AddSingleton<FeedRuntimeConfig>();
+        services.AddSingleton<MediaUrlBuilder>();
+        services.AddSingleton<PostViewBuilder>();
         return services;
     }
 

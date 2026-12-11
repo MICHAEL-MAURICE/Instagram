@@ -234,7 +234,7 @@ public sealed class UploadService(UploadDb db, IObjectStorage storage, IOptions<
             tracked.UpdatedAt = DateTimeOffset.UtcNow;
             tracked.FinalSha256 = sha;
             tracked.FinalKey = finalKey;
-            db.AddOutboxEvent(new UploadCompleted(session.Id, session.MediaId, owner, session.TotalSize, sha), "upload-api");
+            db.AddOutboxEvent(new UploadCompleted(session.Id, session.MediaId, owner, session.Kind, session.ContentType, session.TotalSize, sha), "upload-api");
             db.AddOutboxEvent(new MediaProcessingRequested(session.MediaId, owner, session.Kind, session.ContentType, finalKey, session.TotalSize, sha, session.FileName), "upload-api");
             await db.SaveChangesAsync(ct);
             await tx.CommitAsync(ct);
