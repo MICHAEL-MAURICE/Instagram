@@ -1,7 +1,14 @@
 <Solution>
   <Folder Name="/src/" />
   <Folder Name="/src/BuildingBlocks/">
+    <Project Path="src/BuildingBlocks/Instagram.BuildingBlocks.Cassandra/Instagram.BuildingBlocks.Cassandra.csproj" />
     <Project Path="src/BuildingBlocks/Instagram.BuildingBlocks/Instagram.BuildingBlocks.csproj" />
     <Project Path="src/BuildingBlocks/Instagram.Contracts/Instagram.Contracts.csproj" />
+  </Folder>
+  <Folder Name="/src/Services/">
+    <Project Path="src/Services/Instagram.Feed.Core/Instagram.Feed.Core.csproj" />
+    <Project Path="src/Services/Instagram.Identity.Api/Instagram.Identity.Api.csproj" />
+    <Project Path="src/Services/Instagram.Social.Data/Instagram.Social.Data.csproj" />
+    <Project Path="src/Services/Instagram.Upload.Api/Instagram.Upload.Api.csproj" />
   </Folder>
 </Solution>

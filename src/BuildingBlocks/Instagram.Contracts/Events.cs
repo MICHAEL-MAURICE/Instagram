@@ -35,7 +35,21 @@ public sealed record MediaRewarmRequested(Guid PostId, IReadOnlyList<Guid> Media
 
 // ---------------- Posts / Feed ----------------
 [EventType("post.published")]
-public sealed record PostPublished(Guid PostId, Guid AuthorId, DateTimeOffset CreatedAt, bool AuthorIsCelebrity, bool AuthorIsPrivate) : IIntegrationEvent;
+public sealed record PostPublished(Guid PostId, Guid AuthorId, DateTimeOffset CreatedAt, CelebrityState AuthorState, bool AuthorIsPrivate) : IIntegrationEvent;
+
+/// <summary>
+/// Celebrity lifecycle. Promoting/Demoting are overlap states in which BOTH write fan-out and
+/// read-time merge happen, so no post is invisible while feed instances refresh their view.
+/// </summary>
+public enum CelebrityState { Regular = 0, Promoting = 1, Celebrity = 2, Demoting = 3 }
+
+public static class CelebrityStates
+{
+    /// <summary>Followers' feeds receive pushed entries.</summary>
+    public static bool FansOut(this CelebrityState s) => s != CelebrityState.Celebrity;
+    /// <summary>Readers merge this author's recent posts at read time.</summary>
+    public static bool IsPulled(this CelebrityState s) => s != CelebrityState.Regular;
+}
 
 [EventType("post.deleted")]
 public sealed record PostDeleted(Guid PostId, Guid AuthorId, IReadOnlyList<Guid> MediaIds, DateTimeOffset DeletedAt) : IIntegrationEvent;
@@ -65,7 +79,7 @@ public sealed record UserUnfollowed(Guid FollowerId, Guid FolloweeId, DateTimeOf
 public sealed record UserBlocked(Guid BlockerId, Guid BlockedId, DateTimeOffset At) : IIntegrationEvent;
 
 [EventType("graph.celebrity-status-changed")]
-public sealed record CelebrityStatusChanged(Guid UserId, bool IsCelebrity, long FollowerCount, string Reason) : IIntegrationEvent;
+public sealed record CelebrityStatusChanged(Guid UserId, CelebrityState From, CelebrityState To, long FollowerCount, string Reason) : IIntegrationEvent;
 
 // ---------------- Engagement ----------------
 [EventType("engagement.post-liked")]
