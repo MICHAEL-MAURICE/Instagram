@@ -17,4 +17,4 @@ public sealed record FeedDiagnosticsDto(
     bool CacheHit, bool Degraded, IReadOnlyList<string> Notes);
 
 public sealed record ProfileDto(Guid UserId, string Username, string DisplayName, string? Bio, bool IsPrivate,
-    bool IsCelebrity, long Followers, long Following, long Posts, bool? ViewerFollows, bool? FollowRequested);
+    string CelebrityState, long Followers, long Following, long Posts, bool? ViewerFollows, bool? FollowRequested);
