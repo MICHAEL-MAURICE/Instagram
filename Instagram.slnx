@@ -27,4 +27,9 @@
     <Project Path="src/Workers/Instagram.Media.Processing/Instagram.Media.Processing.csproj" />
     <Project Path="src/Workers/Instagram.Media.Worker/Instagram.Media.Worker.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Instagram.ArchitectureTests/Instagram.ArchitectureTests.csproj" />
+    <Project Path="tests/Instagram.IntegrationTests/Instagram.IntegrationTests.csproj" />
+    <Project Path="tests/Instagram.UnitTests/Instagram.UnitTests.csproj" />
+  </Folder>
 </Solution>

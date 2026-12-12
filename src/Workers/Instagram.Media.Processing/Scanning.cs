@@ -77,12 +77,19 @@ public sealed class DemoSignatureScanner : IMalwareScanner
                     if (IndexOfIgnoreCase(head, flag) >= 0) return new ScanResult(ScanVerdict.Infected, Name, "Polyglot-Script-Header");
                 first = false;
             }
-            var mz = window.AsSpan().IndexOf("MZ"u8);
-            if (mz >= 0 && mz + 0x40 < window.Length)
+            // Check every "MZ" in the window (a decoy earlier in the file must not hide a real header).
+            for (var from = 0; from < window.Length;)
             {
-                var peOffset = BitConverter.ToInt32(window, mz + 0x3C);
-                if (peOffset > 0 && mz + peOffset + 4 <= window.Length && window.AsSpan(mz + peOffset, 4).SequenceEqual("PE\0\0"u8))
-                    return new ScanResult(ScanVerdict.Infected, Name, "Embedded-PE-Executable");
+                var rel = window.AsSpan(from).IndexOf("MZ"u8);
+                if (rel < 0) break;
+                var mz = from + rel;
+                if (mz + 0x40 < window.Length)
+                {
+                    var peOffset = BitConverter.ToInt32(window, mz + 0x3C);
+                    if (peOffset > 0 && peOffset < 0x10000 && mz + peOffset + 4 <= window.Length && window.AsSpan(mz + peOffset, 4).SequenceEqual("PE\0\0"u8))
+                        return new ScanResult(ScanVerdict.Infected, Name, "Embedded-PE-Executable");
+                }
+                from = mz + 2;
             }
             carry = window.Length > 128 ? window[^128..] : window;
         }
