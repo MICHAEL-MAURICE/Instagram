@@ -1,0 +1,18 @@
+{
+  "id": "S03",
+  "title": "Retry the same chunk concurrently",
+  "status": "Passed",
+  "error": null,
+  "executedAtUtc": "2026-12-12T11:36:24.484797+00:00",
+  "durationSeconds": 0.2,
+  "measurements": {
+    "statusCodes": {
+      "200": 13,
+      "429": 3
+    },
+    "firstWrites": 1,
+    "duplicateAcks": 12,
+    "receivedChunksAfter": 1
+  },
+  "notes": []
+}

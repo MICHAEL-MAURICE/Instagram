@@ -1,0 +1,22 @@
+{
+  "id": "S19",
+  "title": "Test private or deleted content against stale feed and media caches",
+  "status": "Passed",
+  "error": null,
+  "executedAtUtc": "2026-12-12T11:37:25.8442072+00:00",
+  "durationSeconds": 15.7,
+  "measurements": {
+    "Strict.secondsUntilDeletedPostHiddenFromFeed": 0.01,
+    "Cached.secondsUntilDeletedPostHiddenFromFeed": 0.01,
+    "strangerPostStatusAfterPrivate": 404,
+    "strangerProfilePostsStatus": 403,
+    "followerUrlIsSigned": true,
+    "signedUrlStatus": 200,
+    "unsignedPrivateUrlStatus": 403,
+    "tamperedSignedUrlStatus": 403,
+    "previouslyIssuedPublicUrlStatusAfterGoingPrivate": 200
+  },
+  "notes": [
+    "LIMITATION: a /m/ URL issued while the account was public keeps working after it goes private (the object key is unguessable but not revoked). Production fix: move objects to a private prefix / rotate keys on visibility change."
+  ]
+}

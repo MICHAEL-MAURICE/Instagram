@@ -55,6 +55,8 @@ public sealed class OutboxRelay<TDb>(IServiceScopeFactory scopes, IEventPublishe
         // Table name comes from the EF model (schema-qualified per service), never from input.
         var entity = db.Model.FindEntityType(typeof(OutboxMessage))!;
         var table = entity.GetSchema() is { } schema ? $"\"{schema}\".\"{entity.GetTableName()}\"" : $"\"{entity.GetTableName()}\"";
+        // EF1002: only the model-derived table name is interpolated; values are passed as parameters {0} and {1}.
+#pragma warning disable EF1002
         var rows = await db.OutboxMessages
             .FromSqlRaw($$"""
                 SELECT * FROM {{table}}
@@ -62,6 +64,7 @@ public sealed class OutboxRelay<TDb>(IServiceScopeFactory scopes, IEventPublishe
                 ORDER BY "CreatedAt" LIMIT {1} FOR UPDATE SKIP LOCKED
                 """, now, BatchSize)
             .ToListAsync(ct);
+#pragma warning restore EF1002
         if (rows.Count == 0) return 0;
 
         var ok = 0;

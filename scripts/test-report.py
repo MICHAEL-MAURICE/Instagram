@@ -68,10 +68,15 @@ def main():
         name = os.path.splitext(os.path.basename(path))[0]
         skipped = sum(1 for _, o, _, _ in results if o == "NotExecuted")
         lines.append(f"| {name} | {start[:19].replace('T', ' ')} | {c.get('total', 0)} | {c.get('passed', 0)} | {c.get('failed', 0)} | {max(c.get('notExecuted', 0), skipped)} |")
-        for k in totals:
+        for k in ("total", "passed", "failed"):
             totals[k] += c.get(k, 0)
+        totals["notExecuted"] += max(c.get("notExecuted", 0), skipped)
         details.append((name, results))
     lines.append(f"| **all** | | **{totals['total']}** | **{totals['passed']}** | **{totals['failed']}** | **{totals['notExecuted']}** |")
+    if os.path.exists(os.path.join(RES, "resilience-s14.trx")) and totals["notExecuted"] == 1 and totals["failed"] == 0:
+        lines += ["", "The skipped test in `resilience` is S14, which is opt-in (3-node Cassandra cluster, about 3 GB extra RAM). It was run on",
+              "its own with `IG_E2E_CASSANDRA_CLUSTER=1` and is reported as `resilience-s14`. S14 therefore appears once as skipped and once",
+              f"as passed. Distinct tests: {totals['passed']}, all passed."]
     lines.append("")
 
     lines += ["## Mandatory scenarios", "",

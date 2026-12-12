@@ -1,0 +1,18 @@
+{
+  "id": "S13",
+  "title": "Interrupt RabbitMQ connectivity and verify recovery",
+  "status": "Passed",
+  "error": null,
+  "executedAtUtc": "2026-12-12T11:42:45.0678278+00:00",
+  "durationSeconds": 63.9,
+  "measurements": {
+    "likeDuringOutage": 200,
+    "feedDuringOutage": 200,
+    "postAcceptedDuringOutage": true,
+    "brokerSecondsToHealthy": 11.1,
+    "secondsFromBrokerStartUntilFollowerSeesPost": 32,
+    "likeNotificationDeliveredAfterRecovery": true,
+    "dlqDepthsAfter": "n/a"
+  },
+  "notes": []
+}

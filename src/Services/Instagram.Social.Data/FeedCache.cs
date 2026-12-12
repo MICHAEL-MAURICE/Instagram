@@ -52,7 +52,7 @@ public sealed class FeedCache(RedisCircuit redis, IOptions<FeedOptions> options)
             redis.Success();
             return true;
         }
-        catch (Exception ex) when (ex is RedisException or TimeoutException) { redis.Failure(ex); return false; }
+        catch (Exception ex) when (Instagram.BuildingBlocks.Caching.RedisCircuit.IsCacheFailure(ex)) { redis.Failure(ex); return false; }
     }
 
     /// <returns>null when the feed is not cached (cold) or Redis is unavailable; otherwise entries strictly older than the cursor.</returns>
