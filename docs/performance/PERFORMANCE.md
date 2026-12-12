@@ -222,7 +222,42 @@ page.
 
 ## 9. Replica count: one vs two feed-api instances (epoch B)
 
-See section 11 (added when the run finished).
+`ramp-replicas-2`: two feed-api containers behind the gateway (round robin, active health checks), each with the 128 + 64
+limiter. Same SLO and steps as the single-replica ramp in section 7.
+
+| Offered rps | 1 replica: p99, errors | 2 replicas: p99, errors | 2 replicas: feed-api CPU (each) | Cassandra CPU |
+|---:|---|---|---|---:|
+| 300 | 120 ms, 0 % | 160 ms, 0 % | 57 % + 60 % | 106 % |
+| 400 | 377 ms, 0 % | 619 ms, 0 % | 58 % + 61 % | 110 % |
+| 500 | 193 ms, 0 % | 977 ms, 0.7 % | 51 % + 55 % | 96 % |
+| 600 | 524 ms, 1.4 % | 1,220 ms, 5.3 % | 62 % + 61 % | 106 % |
+| 750 | 439 ms, 4.1 % | 792 ms, 2.8 % | 65 % + 69 % | 108 % |
+| **Max sustainable** | **500 rps** | **300 rps** | | |
+
+**A second replica made things worse on this host.** The two replicas together used the same ~1.2 cores that one replica used,
+and the cache hit ratio was unchanged (0.55–0.62 in both runs). So the second replica added no CPU capacity: the 4 vCPUs were
+already fully used. The likely causes are:
+* the extra process's own overhead (GC, thread pools, health checks)
+* twice the admitted concurrency (2 × 128) competing for the same cores and the same Cassandra node
+
+These are inferences; they were not isolated. Horizontal scaling only helps when the replicas get hardware of their own. This
+experiment shows the opposite case and is **not** evidence about scaling efficiency on separate machines, which was not measured.
+
+## 11. Soak: 300 rps for 10 minutes (epoch B)
+
+`soak-300rps-600s`: 180,000 requests, **0 errors**, p50 16.7 ms, p95 64.2 ms, p99 111.6 ms, max 404 ms.
+
+| Window | OK | Errors | median of per-second p50 | worst per-second p99 |
+|---|---:|---:|---:|---:|
+| 0–2 min | 36,000 | 0 | 18.4 ms | 348 ms |
+| 2–4 min | 36,000 | 0 | 16.6 ms | 259 ms |
+| 4–6 min | 36,000 | 0 | 15.4 ms | 237 ms |
+| 6–8 min | 36,000 | 0 | 15.9 ms | 170 ms |
+| 8–10 min | 36,000 | 0 | 16.4 ms | 190 ms |
+
+Latency did not drift upward over the run. At the end, feed-api's memory was 155 MiB and Cassandra's 2.5 GiB. A 10-minute soak can
+detect fast leaks and drift; it cannot detect slow leaks, compaction debt or TTL expiry effects, which need hours. A multi-hour
+soak was not executed.
 
 ## 10. Mixed workload and soak
 
@@ -231,4 +266,4 @@ See section 11 (added when the run finished).
 | `mixed-400rps` | A | 80 % feed, 10 % like, 2 % comment, 5 % profile, 3 % post read | 16.3 | 99.4 | 0 |
 | S20 (resilience suite) | A | mixed at 250 rps **plus** concurrent resumable uploads (120 uploads, 0 errors, upload p50 176 ms); 120 media items Ready within 15 s after the load | 75.8 | 441.6 | 0 |
 
-Soak: see section 11.
+Soak: section 11.
