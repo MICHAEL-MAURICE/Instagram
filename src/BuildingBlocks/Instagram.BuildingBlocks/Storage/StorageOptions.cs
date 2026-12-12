@@ -27,4 +27,6 @@ public sealed class StorageOptions
     public string UrlSigningSecret { get; set; } = "";
     public int SignedUrlMinutes { get; set; } = 10;
     public int TempObjectExpiryDays { get; set; } = 2;
+    /// <summary>Dev only: allow the in-network nginx CDN to read the media bucket anonymously (CloudFront uses OAC instead).</summary>
+    public bool AnonymousCdnOriginRead { get; set; }
 }

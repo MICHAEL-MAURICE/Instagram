@@ -24,6 +24,9 @@ public interface IObjectStorage
     Task AbortMultipartAsync(string bucket, string key, string uploadId, CancellationToken ct = default);
     Task EnsureBucketAsync(string bucket, int? expireDays = null, CancellationToken ct = default);
     string PresignGet(string bucket, string key, TimeSpan validFor);
+    /// <summary>Dev/CDN-simulation only: lets the in-network CDN (nginx) read the bucket anonymously.
+    /// In AWS the bucket stays private and CloudFront reads it with Origin Access Control.</summary>
+    Task AllowAnonymousReadAsync(string bucket, CancellationToken ct = default);
 }
 
 public sealed record ObjectInfo(string Key, long Size, string? ETag, DateTime? LastModified, IReadOnlyDictionary<string, string> Metadata);
@@ -160,6 +163,9 @@ public sealed class S3ObjectStorage : IObjectStorage, IDisposable
         if (expireDays is { } days)
         {
             // Lifecycle backstop: incomplete uploads/chunks can never accumulate indefinitely.
+            // Not every S3-compatible store implements lifecycle; the upload sweeper remains the primary mechanism.
+            try
+            {
             await _s3.PutLifecycleConfigurationAsync(new PutLifecycleConfigurationRequest
             {
                 BucketName = bucket,
@@ -177,8 +183,20 @@ public sealed class S3ObjectStorage : IObjectStorage, IDisposable
                     ]
                 }
             }, ct);
+            }
+            catch (AmazonS3Exception ex)
+            {
+                _logger.LogWarning("Bucket {Bucket}: lifecycle rule not applied ({Code}); relying on sweeper", bucket, ex.ErrorCode);
+            }
         }
     }
+
+    public Task AllowAnonymousReadAsync(string bucket, CancellationToken ct = default) =>
+        _s3.PutBucketPolicyAsync(new PutBucketPolicyRequest
+        {
+            BucketName = bucket,
+            Policy = $$"""{"Version":"2012-10-17","Statement":[{"Effect":"Allow","Principal":{"AWS":["*"]},"Action":["s3:GetObject"],"Resource":["arn:aws:s3:::{{bucket}}/*"]}]}"""
+        }, ct);
 
     public string PresignGet(string bucket, string key, TimeSpan validFor) =>
         _s3.GetPreSignedURL(new GetPreSignedUrlRequest { BucketName = bucket, Key = key, Expires = DateTime.UtcNow.Add(validFor), Verb = HttpVerb.GET });

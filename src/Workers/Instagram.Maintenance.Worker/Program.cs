@@ -63,6 +63,14 @@ builder.Services.AddConsumer(new ConsumerOptions
 
 var app = builder.Build();
 app.MapServiceDefaults();
+var replicaStorage = app.Services.GetRequiredService<ReplicaStorage>();
+if (replicaStorage.Enabled)
+{
+    var so = app.Services.GetRequiredService<Microsoft.Extensions.Options.IOptions<StorageOptions>>().Value;
+    await RetryStartup.RunAsync(() => replicaStorage.Storage!.EnsureBucketAsync(so.MediaBucket), app.Logger, "replica media bucket");
+    if (so.AnonymousCdnOriginRead)
+        await RetryStartup.RunAsync(() => replicaStorage.Storage!.AllowAnonymousReadAsync(so.MediaBucket), app.Logger, "replica CDN read policy");
+}
 app.UseAuthentication();
 app.UseAuthorization();
 

@@ -31,7 +31,7 @@ public sealed class NginxCacheInvalidator(string cacheDirectory, ILogger<NginxCa
         var removed = 0;
         foreach (var p in paths)
         {
-            foreach (var uri in new[] { p, "/p" + p }) // public and signed-private locations
+            foreach (var uri in new[] { p, "private" + p }) // public and signed-private cache keys (see cdn.conf.template)
             {
                 var file = CacheFilePath(cacheDirectory, uri);
                 if (File.Exists(file)) { File.Delete(file); removed++; }

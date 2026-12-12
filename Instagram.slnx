@@ -5,6 +5,9 @@
     <Project Path="src/BuildingBlocks/Instagram.BuildingBlocks/Instagram.BuildingBlocks.csproj" />
     <Project Path="src/BuildingBlocks/Instagram.Contracts/Instagram.Contracts.csproj" />
   </Folder>
+  <Folder Name="/src/Gateway/">
+    <Project Path="src/Gateway/Instagram.Gateway/Instagram.Gateway.csproj" />
+  </Folder>
   <Folder Name="/src/Services/">
     <Project Path="src/Services/Instagram.Feed.Api/Instagram.Feed.Api.csproj" />
     <Project Path="src/Services/Instagram.Feed.Core/Instagram.Feed.Core.csproj" />

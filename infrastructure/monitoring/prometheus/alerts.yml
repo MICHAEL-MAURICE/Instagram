@@ -1,0 +1,27 @@
+groups:
+  - name: instagram-slo
+    rules:
+      - alert: FeedLatencyP99High
+        expr: histogram_quantile(0.99, sum(rate(ig_feed_latency_ms_milliseconds_bucket[5m])) by (le)) > 1000
+        for: 5m
+        labels: { severity: page }
+        annotations: { summary: "Feed p99 above 1s SLO" }
+      - alert: FeedErrorRateHigh
+        expr: sum(rate(http_server_request_duration_seconds_count{service="feed-api",http_response_status_code=~"5.."}[5m])) / sum(rate(http_server_request_duration_seconds_count{service="feed-api"}[5m])) > 0.01
+        for: 5m
+        labels: { severity: page }
+      - alert: QueueBacklogGrowing
+        expr: sum by (queue) (rabbitmq_queue_messages_ready) > 10000
+        for: 10m
+        labels: { severity: ticket }
+      - alert: DeadLetterQueueNonEmpty
+        expr: sum(rabbitmq_queue_messages{queue=~".*\\.dlq"}) > 0
+        for: 5m
+        labels: { severity: ticket }
+      - alert: RedisCircuitOpen
+        expr: increase(ig_cache_errors_total[5m]) > 100
+        labels: { severity: ticket }
+      - alert: RankingFallbacks
+        expr: sum(rate(ig_feed_ranking_fallback_total[5m])) > 1
+        for: 10m
+        labels: { severity: ticket }
