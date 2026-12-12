@@ -1,0 +1,100 @@
+{
+  "id": "S11",
+  "title": "Disable Redis and measure system behavior",
+  "status": "Passed",
+  "error": null,
+  "executedAtUtc": "2026-12-12T12:06:53.6031206+00:00",
+  "durationSeconds": 83.2,
+  "measurements": {
+    "baseline": {
+      "TargetRps": 200,
+      "OkRps": 200,
+      "ErrorRate": 0,
+      "p50": 11.79,
+      "p95": 48.06,
+      "p99": 86.34,
+      "StatusCodes": {
+        "200": 4000
+      },
+      "diag": {
+        "sampled": 800,
+        "cacheHitRatio": 0.4438,
+        "rankingFallbackRatio": 0,
+        "degradedRatio": 0,
+        "avgPushCandidates": 10.5,
+        "avgPullCandidates": 18.2,
+        "avgServerTotalMs": 13.03,
+        "avgCandidateMs": 2.31,
+        "avgCelebrityMergeMs": 0.05,
+        "avgHydrateMs": 3.42,
+        "avgRankMs": 2.7,
+        "strategies": {
+          "Hybrid/weighted": 800
+        }
+      }
+    },
+    "redisPaused": {
+      "TargetRps": 200,
+      "OkRps": 198.7,
+      "ErrorRate": 0.0065,
+      "p50": 12.55,
+      "p95": 56.96,
+      "p99": 985.6,
+      "StatusCodes": {
+        "200": 5961,
+        "503": 39
+      },
+      "diag": {
+        "sampled": 1192,
+        "cacheHitRatio": 0,
+        "rankingFallbackRatio": 0,
+        "degradedRatio": 1,
+        "avgPushCandidates": 35.4,
+        "avgPullCandidates": 32,
+        "avgServerTotalMs": 34.14,
+        "avgCandidateMs": 8.42,
+        "avgCelebrityMergeMs": 0.03,
+        "avgHydrateMs": 3.85,
+        "avgRankMs": 1.65,
+        "strategies": {
+          "Hybrid/weighted": 1192
+        }
+      }
+    },
+    "likeWhileRedisDown": 200,
+    "degradedNotes": [
+      "redis-unavailable: push feed read from Cassandra"
+    ],
+    "redisCircuitDuringOutage": "open",
+    "secondsUntilNewPostVisibleWithoutRedis": 3.62,
+    "secondsUntilCircuitClosedAfterUnpause": 2.54,
+    "afterRecovery": {
+      "TargetRps": 200,
+      "OkRps": 200,
+      "ErrorRate": 0,
+      "p50": 12.94,
+      "p95": 37.53,
+      "p99": 57.06,
+      "StatusCodes": {
+        "200": 4000
+      },
+      "diag": {
+        "sampled": 800,
+        "cacheHitRatio": 0.4175,
+        "rankingFallbackRatio": 0,
+        "degradedRatio": 0,
+        "avgPushCandidates": 11.2,
+        "avgPullCandidates": 19.6,
+        "avgServerTotalMs": 12.88,
+        "avgCandidateMs": 2.23,
+        "avgCelebrityMergeMs": 0.02,
+        "avgHydrateMs": 3.53,
+        "avgRankMs": 2.21,
+        "strategies": {
+          "Hybrid/weighted": 800
+        }
+      }
+    }
+  },
+  "notes": []
+}

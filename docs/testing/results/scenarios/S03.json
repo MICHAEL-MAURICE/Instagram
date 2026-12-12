@@ -3,15 +3,14 @@
   "title": "Retry the same chunk concurrently",
   "status": "Passed",
   "error": null,
-  "executedAtUtc": "2026-12-12T11:36:24.484797+00:00",
+  "executedAtUtc": "2026-12-12T11:53:43.1496087+00:00",
   "durationSeconds": 0.2,
   "measurements": {
     "statusCodes": {
-      "200": 13,
-      "429": 3
+      "200": 16
     },
     "firstWrites": 1,
-    "duplicateAcks": 12,
+    "duplicateAcks": 15,
     "receivedChunksAfter": 1
   },
   "notes": []

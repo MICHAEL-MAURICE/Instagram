@@ -99,6 +99,19 @@ def main():
     if notes:
         lines += ["### Scenario notes", ""] + [f"* **{i}**: {n}" for i, n in sorted(notes)] + [""]
 
+    repeats = sorted(glob.glob(os.path.join(RES, "repeats", "*.json")))
+    if repeats:
+        lines += ["### Repeated scenario runs", "",
+                  "Extra runs of timing-sensitive scenarios on the same code (the table above shows the run from the full suite).", "",
+                  "| Record | Status | Executed (UTC) | Error rate during fault | p99 during fault (ms) | Status codes during fault |",
+                  "|---|---|---|---:|---:|---|"]
+        for f in repeats:
+            d = json.load(open(f))
+            m = d.get("measurements", {})
+            fault = m.get("redisPaused") or m.get("rankingDown") or {}
+            lines.append(f"| `{os.path.basename(f)}` | **{d.get('status')}** | {d.get('executedAtUtc', '')[:19].replace('T', ' ')} | "
+                         f"{fault.get('ErrorRate', '')} | {fault.get('p99', '')} | {json.dumps(fault.get('StatusCodes', {}))} |")
+        lines += [""]
     lines += ["## Individual tests", ""]
     for name, results in details:
         lines += [f"<details><summary>{name} ({len(results)} tests)</summary>", "", "| Test | Outcome | Duration |", "|---|---|---|"]

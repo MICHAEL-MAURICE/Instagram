@@ -3,8 +3,8 @@
   "title": "Deliver the same processing event multiple times",
   "status": "Passed",
   "error": null,
-  "executedAtUtc": "2026-12-12T11:41:41.1597616+00:00",
-  "durationSeconds": 8.4,
+  "executedAtUtc": "2026-12-12T11:59:08.1470062+00:00",
+  "durationSeconds": 9.3,
   "measurements": {
     "mediaStatusAfter": "Ready",
     "variantsBefore": 7,

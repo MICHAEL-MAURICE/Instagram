@@ -3,13 +3,13 @@
   "title": "Simulate regular-user publishing",
   "status": "Passed",
   "error": null,
-  "executedAtUtc": "2026-12-12T11:36:53.2201769+00:00",
-  "durationSeconds": 4.8,
+  "executedAtUtc": "2026-12-12T11:54:13.0280326+00:00",
+  "durationSeconds": 5.1,
   "measurements": {
-    "uploadProcessAndCreateMs": 1094,
+    "uploadProcessAndCreateMs": 1135,
     "secondsUntilVisiblePerFollower": [
-      2.35,
-      0.01
+      2.48,
+      0.02
     ],
     "fanoutRowsWritten": 2,
     "source": "Push",

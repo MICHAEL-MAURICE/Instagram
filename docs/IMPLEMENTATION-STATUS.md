@@ -80,6 +80,18 @@ measured run.
 * **Demo-only:** the malware scanner (EICAR/PE signatures) and moderation (filename keywords) are **not** production
   protection. ClamAV is available behind the `full` profile but was not exercised by the tests.
 
-## Test results
-See [testing/TEST-RESULTS.md](testing/TEST-RESULTS.md), which is generated from the TRX files of the final run. The summary is in
-the section below.
+## Test results (final run, final code and images, 2026-12-12)
+| Suite | Passed / total |
+|---|---|
+| Unit | 72 / 72 |
+| Architecture | 12 / 12 |
+| Integration (Testcontainers) | 32 / 32 |
+| End-to-end / contract / security | 19 / 19 |
+| Resilience | 8 / 9 (S14 skipped: opt-in) |
+| Resilience, S14 (3-node Cassandra) | 1 / 1 |
+
+* **Totals:** 144 distinct tests passed, 0 failed. All 20 mandatory scenarios passed (S01–S20).
+* **S11 was run 3 times:** 0 %, 0.65 % and 0.77 % of requests were shed as 503 while Redis was paused, all within the scenario's
+  1 % threshold.
+* **Earlier failing and superseded runs** are kept in `testing/results/superseded/`.
+* **Details:** [testing/TEST-RESULTS.md](testing/TEST-RESULTS.md), generated from the TRX files.

@@ -3,7 +3,7 @@
   "title": "Simulate a regional object-storage origin failure",
   "status": "Passed",
   "error": null,
-  "executedAtUtc": "2026-12-12T11:40:33.8883259+00:00",
+  "executedAtUtc": "2026-12-12T11:57:55.7613841+00:00",
   "durationSeconds": 3.9,
   "measurements": {
     "replicaOriginRunning": false,
@@ -11,7 +11,7 @@
     "uncachedObject": "504 MISS in 2002 ms",
     "initiateUploadDuringOutage": 201,
     "feedDuringOutage": 200,
-    "secondsUntilOriginServesAgain": 0.26
+    "secondsUntilOriginServesAgain": 0.27
   },
   "notes": [
     "Secondary-origin failover is configured (nginx backup upstream \u002B replication worker) but the replica origin was not running in this run (compose profile \u0060full\u0060)."

@@ -34,6 +34,11 @@ After the reboot, the same work at the same CPU percentages was about 2× slower
 low; the cause is outside the VM). For example, warm 300 rps had p50 8.3 ms in A and 17–24 ms in B. **Compare numbers only within
 one epoch.** Each table says which epoch it is from.
 
+**Code version.** Each result file records the commit it ran on. All benchmarks ran before the final Redis changes: 250 ms command
+timeouts instead of 1 s, and the circuit falling back on connection-teardown exceptions. Neither change touches the normal path
+while Redis is healthy. A 300 rps check after the timeout change (`redis-timeout-250-warm300`) gave 0 errors, p50 18 ms and p99
+136 ms, within the epoch-B range above.
+
 **Variance.** Repeating a run in epoch B moved p99 by up to ±40 % (for example `post-reboot-rewarm-1/2/3`: p99 244 / 133 / 132 ms).
 Comparisons of a single run that differ by less than that are reported as "no measurable difference".
 

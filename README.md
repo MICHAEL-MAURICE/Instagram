@@ -232,13 +232,19 @@ The upload protocol, with every status code, is in [docs/architecture/UPLOAD-PRO
 
 ## Testing
 
-| Suite | What it covers | Result |
+Final run, on the final code and images (2026-12-12):
+
+| Suite | What it covers | Passed / total |
 |---|---|---|
-| Unit | Core logic | see report |
-| Architecture | Dependency and data-access rules | see report |
-| Integration | Testcontainers with real Cassandra, PostgreSQL, Redis, RabbitMQ and RustFS | see report |
-| End-to-end and contract/security | Against the running stack | see report |
-| Resilience | Failure injection with Docker | see report |
+| Unit | Core logic | 72 / 72 |
+| Architecture | Dependency and data-access rules | 12 / 12 |
+| Integration | Testcontainers with real Cassandra, PostgreSQL, Redis, RabbitMQ and RustFS | 32 / 32 |
+| End-to-end and contract/security | Against the running stack | 19 / 19 |
+| Resilience | Failure injection with Docker | 8 / 9 (S14 skipped: opt-in) |
+| Resilience, S14 alone | 3-node Cassandra cluster | 1 / 1 |
+
+That is **144 distinct tests passed, 0 failed**. All 20 mandatory scenarios passed. `dotnet list package --vulnerable` reports no
+known-vulnerable packages.
 
 * The 20 mandatory scenarios (S01–S20) each record Passed, Failed or Not Executed with measurements.
 * Counts and the latest results: [docs/testing/TEST-RESULTS.md](docs/testing/TEST-RESULTS.md).
@@ -267,7 +273,10 @@ other.
 ## Resilience
 
 All of the following were executed against the running stack:
-* Redis paused: 0 errors, p99 rises to about 2 s, breaker recovers.
+* **Redis paused:** the feed is served from Cassandra. In 3 runs, 0 % / 0.65 % / 0.77 % of requests were shed as 503 and p99 was
+  0.1–1.1 s. The breaker closed 1.5–2.5 s after Redis returned.
+  * The final runs uncovered two bugs, both fixed: a 1 s Redis timeout that saturated the feed limiter, and connection-teardown
+    exceptions that escaped the circuit as HTTP 500s ([CACHING.md](docs/architecture/CACHING.md)).
 * Ranking down: chronological fallback.
 * RabbitMQ restart: no lost events.
 * Media-worker crash mid-job: resumes from checkpoints.

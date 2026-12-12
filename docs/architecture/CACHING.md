@@ -50,8 +50,11 @@ All TTLs get ±20 % jitter so keys written together do not expire together.
     `InvalidOperationException` ("Reading is not allowed after reader was completed") raised by the multiplexer's pipe reader
     during connection teardown.
   * Fix: a cache operation's failure must never fail the request, so `RedisCircuit.TryAsync` (and the two direct Redis call
-    sites) now fall back on any non-fatal exception. The final runs after this fix are in
-    [TEST-RESULTS.md](../testing/TEST-RESULTS.md).
+    sites) now fall back on any non-fatal exception. After this fix, 3 runs had no 500s. Errors were 0 %, 0.65 % and 0.77 %, all 503
+    load shedding, with p99 0.10 / 0.99 / 1.08 s during the outage. The circuit opened once per run and stayed open until Redis
+    returned, so the remaining 503s are not repeated Redis timeouts. They most likely come from the limiter shedding while every
+    feed read hits Cassandra with no cache on this CPU-bound host. That was not isolated: the scenario records no per-second
+    timeline. ([TEST-RESULTS.md](../testing/TEST-RESULTS.md))
 
   Likes kept working throughout, and new posts became visible without Redis in 3.9–6.2 s. A paused Redis hangs connections
   instead of refusing them, which is the worst case for a timeout-based breaker.

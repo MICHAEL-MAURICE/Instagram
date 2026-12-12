@@ -100,5 +100,6 @@ reboot, B = after; **do not compare numbers across epochs** (PERFORMANCE.md, "Ho
 | 104917-ramp-replicas-2.json | B | ramp-replicas-2-600 @600 | feed | 600 | 568.2 | 5.29 | 188.7 | 929.8 | 1,219.6 | 1,651.7 | 0 | {"200": 17047, "503": 953} | 228.77 | cassandra 106%, feed-api 62%, feed-api-2 61% |
 | 104917-ramp-replicas-2.json | B | ramp-replicas-2-750 @750 | feed | 750 | 729.4 | 2.75 | 283.9 | 631.3 | 791.5 | 1,102.8 | 0 | {"200": 21882, "503": 618} | 257 | cassandra 108%, feed-api-2 68%, feed-api 65% |
 | 110009-soak-300rps-600s.json | B | soak-300rps-600s | feed | 300 | 300 | 0 | 16.7 | 64.2 | 111.5 | 404.0 | 0 | {"200": 180000} | 20.35 | cassandra 121%, feed-api 100%, gateway 29% |
+| 111230-redis-timeout-250-warm300.json | B | redis-timeout-250-warm300 | feed | 300 | 300 | 0 | 18.0 | 87.9 | 135.9 | 318.7 | 0 | {"200": 18000} | 97.72 | cassandra 114%, feed-api 108%, gateway 26% |
 
 Environment of every run (CPU, memory, OS, .NET, Docker, git commit, image ids) is in the `environment` object of each file.

@@ -1,0 +1,101 @@
+{
+  "id": "S11",
+  "title": "Disable Redis and measure system behavior",
+  "status": "Passed",
+  "error": null,
+  "executedAtUtc": "2026-12-12T12:08:18.592241+00:00",
+  "durationSeconds": 83,
+  "measurements": {
+    "baseline": {
+      "TargetRps": 200,
+      "OkRps": 200.1,
+      "ErrorRate": 0,
+      "p50": 12.02,
+      "p95": 58.59,
+      "p99": 123.14,
+      "StatusCodes": {
+        "200": 4000
+      },
+      "diag": {
+        "sampled": 800,
+        "cacheHitRatio": 0.4662,
+        "rankingFallbackRatio": 0,
+        "degradedRatio": 0,
+        "avgPushCandidates": 10.2,
+        "avgPullCandidates": 17.7,
+        "avgServerTotalMs": 15.66,
+        "avgCandidateMs": 2.84,
+        "avgCelebrityMergeMs": 0.02,
+        "avgHydrateMs": 4.34,
+        "avgRankMs": 2.03,
+        "strategies": {
+          "Hybrid/weighted": 800
+        }
+      }
+    },
+    "redisPaused": {
+      "TargetRps": 200,
+      "OkRps": 198.5,
+      "ErrorRate": 0.00767,
+      "p50": 14.27,
+      "p95": 119.62,
+      "p99": 1077.25,
+      "StatusCodes": {
+        "200": 5954,
+        "503": 46
+      },
+      "diag": {
+        "sampled": 1190,
+        "cacheHitRatio": 0,
+        "rankingFallbackRatio": 0.1311,
+        "degradedRatio": 1,
+        "avgPushCandidates": 35.4,
+        "avgPullCandidates": 32.1,
+        "avgServerTotalMs": 42.2,
+        "avgCandidateMs": 14.02,
+        "avgCelebrityMergeMs": 0.09,
+        "avgHydrateMs": 4.98,
+        "avgRankMs": 3.5,
+        "strategies": {
+          "Hybrid/chronological": 156,
+          "Hybrid/weighted": 1034
+        }
+      }
+    },
+    "likeWhileRedisDown": 200,
+    "degradedNotes": [
+      "redis-unavailable: push feed read from Cassandra"
+    ],
+    "redisCircuitDuringOutage": "open",
+    "secondsUntilNewPostVisibleWithoutRedis": 3.62,
+    "secondsUntilCircuitClosedAfterUnpause": 2.54,
+    "afterRecovery": {
+      "TargetRps": 200,
+      "OkRps": 200.1,
+      "ErrorRate": 0,
+      "p50": 10.42,
+      "p95": 27.47,
+      "p99": 48.29,
+      "StatusCodes": {
+        "200": 4000
+      },
+      "diag": {
+        "sampled": 800,
+        "cacheHitRatio": 0.4288,
+        "rankingFallbackRatio": 0,
+        "degradedRatio": 0,
+        "avgPushCandidates": 11,
+        "avgPullCandidates": 19.2,
+        "avgServerTotalMs": 10.05,
+        "avgCandidateMs": 1.72,
+        "avgCelebrityMergeMs": 0.02,
+        "avgHydrateMs": 2.77,
+        "avgRankMs": 1.86,
+        "strategies": {
+          "Hybrid/weighted": 800
+        }
+      }
+    }
+  },
+  "notes": []
+}
