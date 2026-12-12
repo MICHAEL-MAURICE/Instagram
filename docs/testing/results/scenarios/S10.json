@@ -1,0 +1,42 @@
+{
+  "id": "S10",
+  "title": "Compare pure push, pure pull, and hybrid feed strategies",
+  "status": "Passed",
+  "error": null,
+  "executedAtUtc": "2026-12-12T11:37:38.2203343+00:00",
+  "durationSeconds": 12.4,
+  "measurements": {
+    "perStrategy": {
+      "Push": {
+        "containsPost": true,
+        "source": "Push",
+        "p50Ms": 6,
+        "p95Ms": 15.2,
+        "strategyReported": "Push",
+        "push": 0,
+        "pull": 0
+      },
+      "Pull": {
+        "containsPost": true,
+        "source": "Pull",
+        "p50Ms": 5,
+        "p95Ms": 7.4,
+        "strategyReported": "Pull",
+        "push": 0,
+        "pull": 0
+      },
+      "Hybrid": {
+        "containsPost": true,
+        "source": "Push",
+        "p50Ms": 5,
+        "p95Ms": 8.7,
+        "strategyReported": "Hybrid",
+        "push": 0,
+        "pull": 0
+      }
+    }
+  },
+  "notes": [
+    "Sequential single-viewer latencies only; open-model throughput comparison is in benchmarks/Results (strategy-*)."
+  ]
+}

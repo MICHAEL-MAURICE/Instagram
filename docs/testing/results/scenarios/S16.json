@@ -1,0 +1,20 @@
+{
+  "id": "S16",
+  "title": "Make old media popular again and evaluate cache behavior",
+  "status": "Passed",
+  "error": null,
+  "executedAtUtc": "2026-12-12T11:37:39.874689+00:00",
+  "durationSeconds": 1.6,
+  "measurements": {
+    "burst50ByCacheStatus": {
+      "HIT": 49,
+      "MISS": 1
+    },
+    "originFetches(MISS)": 1,
+    "hitP50MsAfterwards": 0.5,
+    "missLatencyMs": 8.7
+  },
+  "notes": [
+    "Storage-class tiering (hot-\u003Ecold-\u003Earchive lifecycle) is configured on the bucket but RustFS does not execute transitions locally; restore-from-archive latency is not measured."
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "id": "S12a",
+  "title": "Disable ranking and verify chronological fallback (configuration)",
+  "status": "Passed",
+  "error": null,
+  "executedAtUtc": "2026-12-12T11:36:48.4608893+00:00",
+  "durationSeconds": 21.9,
+  "measurements": {
+    "rankingReported": "chronological",
+    "items": 2
+  },
+  "notes": []
+}

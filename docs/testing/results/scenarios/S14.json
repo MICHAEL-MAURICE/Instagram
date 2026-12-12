@@ -1,0 +1,52 @@
+{
+  "id": "S14",
+  "title": "Stop a Cassandra node in a supported multi-node environment",
+  "status": "Passed",
+  "error": null,
+  "executedAtUtc": "2026-12-12T11:47:22.2796251+00:00",
+  "durationSeconds": 261.7,
+  "measurements": {
+    "clusterBootstrapSeconds": 124,
+    "nodetoolStatus": [
+      "UN  172.19.0.4  30.89 KiB   16      76.0%             e09a52e3-9228-4d41-b165-c1c2ef524fb6  rack1",
+      "UN  172.19.0.2  119.82 KiB  16      64.7%             18e2da21-7ebc-4f45-ba70-32bd97d029ec  rack1",
+      "UN  172.19.0.3  85.11 KiB   16      59.3%             b01da354-0e1d-4c52-8205-dc12473393d6  rack1"
+    ],
+    "threeNodesUp": {
+      "Ok": 100,
+      "Failed": 0,
+      "P50Ms": 62.2,
+      "MaxMs": 346.4,
+      "Errors": {}
+    },
+    "oneNodeDown": {
+      "Ok": 100,
+      "Failed": 0,
+      "P50Ms": 37.3,
+      "MaxMs": 109.6,
+      "Errors": {}
+    },
+    "twoNodesDown": {
+      "Ok": 0,
+      "Failed": 30,
+      "P50Ms": 1.1,
+      "MaxMs": 14.8,
+      "Errors": {
+        "UnavailableException": 30
+      }
+    },
+    "twoNodesDown.localOneFeedReadsOk": 30,
+    "secondsUntilAllNodesUpAgain": 18,
+    "afterRecovery": {
+      "Ok": 50,
+      "Failed": 0,
+      "P50Ms": 54.5,
+      "MaxMs": 204.6,
+      "Errors": {}
+    },
+    "repairOnRestartedNode": "completed"
+  },
+  "notes": [
+    "Writes made while cass3 was down are delivered by hinted handoff (not separately measured); the repair above makes the restarted replica consistent."
+  ]
+}

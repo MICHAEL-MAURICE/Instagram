@@ -243,11 +243,19 @@ public class RedisCircuitTests
         Microsoft.Extensions.Options.Options.Create(new RedisOptions { FailureThreshold = 3, OpenSeconds = 5 }),
         Microsoft.Extensions.Logging.Abstractions.NullLogger<RedisCircuit>.Instance);
 
-    [Fact]
-    public async Task CancellationFromTheMultiplexerFallsBackInsteadOfFailingTheRequest()
+    public static TheoryData<Exception> ConnectionTeardownExceptions() => new()
+    {
+        new TaskCanceledException(),                                                          // queued commands cancelled
+        new InvalidOperationException("Reading is not allowed after reader was completed."),  // pipe reader completed
+        new TimeoutException(),
+    };
+
+    [Theory]
+    [MemberData(nameof(ConnectionTeardownExceptions))]
+    public async Task ConnectionTeardownExceptionsFallBackInsteadOfFailingTheRequest(Exception thrown)
     {
         var circuit = NewCircuit();
-        var r = await circuit.TryAsync<string>(_ => Task.FromException<string>(new TaskCanceledException()), "fallback");
+        var r = await circuit.TryAsync<string>(_ => Task.FromException<string>(thrown), "fallback");
         Assert.Equal("fallback", r);
     }
 

@@ -1,0 +1,21 @@
+{
+  "id": "S07",
+  "title": "Deliver the same processing event multiple times",
+  "status": "Passed",
+  "error": null,
+  "executedAtUtc": "2026-12-12T11:41:41.1597616+00:00",
+  "durationSeconds": 8.4,
+  "measurements": {
+    "mediaStatusAfter": "Ready",
+    "variantsBefore": 7,
+    "variantsAfter": 7,
+    "inboxDuplicatesDropped": 1,
+    "messagesConsumed": 4,
+    "feedOccurrencesOfPost": 1,
+    "extraFeedRowsWrittenByDuplicatePostEvent": 1,
+    "authorPostCount": 1
+  },
+  "notes": [
+    "Feed rows are upserts keyed by (viewer, bucket, post_id): a re-fan-out rewrites the same rows (counted as writes) but cannot create a duplicate entry."
+  ]
+}

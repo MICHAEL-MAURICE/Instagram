@@ -12,7 +12,7 @@ public sealed class RedisInboxStore(IConnectionMultiplexer redis, ILogger<RedisI
     public async Task<bool> HasProcessedAsync(string consumer, Guid messageId, CancellationToken ct)
     {
         try { return await redis.GetDatabase().KeyExistsAsync($"inbox:{consumer}:{messageId:N}"); }
-        catch (Exception ex) when (ex is RedisException or TimeoutException)
+        catch (Exception ex) when (Instagram.BuildingBlocks.Caching.RedisCircuit.IsCacheFailure(ex))
         {
             logger.LogDebug(ex, "Inbox check unavailable");
             return false;
@@ -22,6 +22,6 @@ public sealed class RedisInboxStore(IConnectionMultiplexer redis, ILogger<RedisI
     public async Task MarkProcessedAsync(string consumer, Guid messageId, CancellationToken ct)
     {
         try { await redis.GetDatabase().StringSetAsync($"inbox:{consumer}:{messageId:N}", "1", Ttl); }
-        catch (Exception ex) when (ex is RedisException or TimeoutException) { logger.LogDebug(ex, "Inbox mark unavailable"); }
+        catch (Exception ex) when (Instagram.BuildingBlocks.Caching.RedisCircuit.IsCacheFailure(ex)) { logger.LogDebug(ex, "Inbox mark unavailable"); }
     }
 }

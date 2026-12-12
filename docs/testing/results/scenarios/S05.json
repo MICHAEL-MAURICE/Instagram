@@ -1,0 +1,17 @@
+{
+  "id": "S05",
+  "title": "Restart the upload service during an active upload",
+  "status": "Passed",
+  "error": null,
+  "executedAtUtc": "2026-12-12T11:37:48.8488601+00:00",
+  "durationSeconds": 7.1,
+  "measurements": {
+    "totalChunks": 31,
+    "confirmedBeforeRestart": 10,
+    "chunkAttemptsRetriedDuringRestart": 4,
+    "mediaStatus": "Ready"
+  },
+  "notes": [
+    "Upload sessions and chunk records live in PostgreSQL and chunk bytes in object storage, so no state is held in the upload-api process."
+  ]
+}

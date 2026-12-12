@@ -1,0 +1,31 @@
+{
+  "id": "S01-S02",
+  "title": "100 MB video upload with repeated interruptions; resume without retransmission",
+  "status": "Passed",
+  "error": null,
+  "executedAtUtc": "2026-12-12T11:36:23.0374747+00:00",
+  "durationSeconds": 32.1,
+  "measurements": {
+    "fileBytes": 103866987,
+    "chunkSize": 1048576,
+    "totalChunks": 100,
+    "interruptions": 4,
+    "resumes": 4,
+    "confirmedChunksRetransmitted": 0,
+    "bytesSent": 105964139,
+    "bytesWastedOnInterruptedChunks": 2097152,
+    "transferOverheadPct": 2.02,
+    "processingSecondsAfterComplete": 26.3,
+    "variants": [
+      "poster",
+      "thumb",
+      "thumb-jpg",
+      "720p",
+      "480p",
+      "360p",
+      "hls"
+    ],
+    "durationMs": 60000
+  },
+  "notes": []
+}

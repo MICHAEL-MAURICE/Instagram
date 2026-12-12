@@ -1,0 +1,21 @@
+{
+  "id": "S04",
+  "title": "Attempt to complete an upload with missing chunks",
+  "status": "Passed",
+  "error": null,
+  "executedAtUtc": "2026-12-12T11:35:50.9010068+00:00",
+  "durationSeconds": 0.9,
+  "measurements": {
+    "completeStatus": 409,
+    "completeBody": "{\u0022type\u0022:\u0022https://tools.ietf.org/html/rfc9110#section-15.5.10\u0022,\u0022title\u0022:\u0022upload incomplete\u0022,\u0022status\u0022:409,\u0022details\u0022:{\u0022missingRanges\u0022:[[2,3],[6,8]]},\u0022traceId\u0022:\u002200-e7c6b15e02ffe7d261cceee098ab92b4-5d6e4262458fc75b-03\u0022}",
+    "missingChunks": [
+      2,
+      3,
+      6,
+      7,
+      8
+    ],
+    "cancelStatus": 200
+  },
+  "notes": []
+}

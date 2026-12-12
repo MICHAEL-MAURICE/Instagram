@@ -1,0 +1,35 @@
+{
+  "id": "S09",
+  "title": "Simulate celebrity publishing with a large logical follower count",
+  "status": "Passed",
+  "error": null,
+  "executedAtUtc": "2026-12-12T11:37:05.0800088+00:00",
+  "durationSeconds": 11.9,
+  "measurements": {
+    "logicalFollowers": 50000,
+    "celebrityState": "Celebrity",
+    "createPostMs": 19.6,
+    "secondsUntilFollowerSeesPost": 0.03,
+    "fanoutRowsWritten": 0,
+    "source": "Celebrity",
+    "feedDiagnostics": {
+      "strategy": "Hybrid",
+      "ranking": "weighted",
+      "rankingFallback": false,
+      "pushCandidates": 0,
+      "pullCandidates": 0,
+      "filtered": 0,
+      "totalMs": 12.1421,
+      "candidateMs": 0.4932,
+      "celebrityMergeMs": 0,
+      "hydrateMs": 2.3357,
+      "rankMs": 1.6088,
+      "cacheHit": true,
+      "degraded": false,
+      "notes": []
+    }
+  },
+  "notes": [
+    "Write amplification for the same author under pure push is measured by \u0060loadgen fanout\u0060 (benchmarks/Results/*fanout-comparison*.json)."
+  ]
+}

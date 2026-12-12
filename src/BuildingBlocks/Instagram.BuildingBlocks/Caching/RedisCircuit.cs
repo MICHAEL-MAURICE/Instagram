@@ -48,6 +48,9 @@ public sealed class RedisCircuit(IConnectionMultiplexer redis, IOptions<RedisOpt
         }
     }
 
+    /// <summary>True for any exception except ones the process cannot recover from.</summary>
+    public static bool IsCacheFailure(Exception ex) => ex is not (OutOfMemoryException or InsufficientExecutionStackException);
+
     public async Task<T?> TryAsync<T>(Func<IDatabase, Task<T>> op, T? fallback = default)
     {
         if (!IsAvailable) return fallback;
@@ -57,10 +60,12 @@ public sealed class RedisCircuit(IConnectionMultiplexer redis, IOptions<RedisOpt
             Success();
             return r;
         }
-        // OperationCanceledException: callers pass no token, so a cancellation here comes from the multiplexer itself, which
-        // cancels its queued commands when it declares a connection dead. Found in S11: 50 requests failed with 500 at that
-        // moment before this was caught.
-        catch (Exception ex) when (ex is RedisException or TimeoutException or ObjectDisposedException or OperationCanceledException)
+        // Every exception from a cache operation is a cache failure: the request falls back instead of failing. S11 found two
+        // exception types escaping the earlier RedisException/TimeoutException filter at the moment the multiplexer declares a
+        // hung connection dead: TaskCanceledException (queued commands cancelled) and InvalidOperationException (pipe reader
+        // completed). Each turned a cache miss into an HTTP 500. Failures count toward opening the circuit and are logged when it opens, so a non-Redis bug in an op still
+        // shows up (cache-error metric, "Redis circuit opened" warning with the exception).
+        catch (Exception ex) when (IsCacheFailure(ex))
         {
             Failure(ex);
             return fallback;
