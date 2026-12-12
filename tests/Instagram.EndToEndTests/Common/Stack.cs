@@ -96,7 +96,13 @@ public sealed class Stack : IAsyncLifetime
 
     // ------------------------------------------------------------------ docker fault injection
 
-    public static Task<string> Docker(string args, int timeoutMs = 180_000) => Sys.RunAsync("docker", args, timeoutMs);
+    /// <summary>Runs a docker CLI command and FAILS the test if it exits non-zero (a fault that was not injected must never look like resilience).</summary>
+    public static async Task<string> Docker(string args, int timeoutMs = 180_000)
+    {
+        var output = await Sys.RunAsync("docker", args, timeoutMs);
+        if (output.Contains("\n[exit ") || output.StartsWith("[exit ")) throw new InvalidOperationException($"docker {args} failed: {output}");
+        return output;
+    }
 
     public static async Task WaitHealthyAsync(string container, TimeSpan timeout)
     {

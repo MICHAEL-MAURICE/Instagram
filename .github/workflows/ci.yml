@@ -1,0 +1,107 @@
+name: ci
+
+on:
+  push:
+    branches: [main, "claude/**"]
+  pull_request:
+  schedule:
+    - cron: "17 3 * * *"   # nightly: full stack E2E + resilience
+  workflow_dispatch:
+    inputs:
+      e2e:
+        description: "Run the live-stack E2E/resilience suites"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: "1"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - name: Restore
+        run: dotnet restore Instagram.slnx
+      - name: Build (warnings as errors for analyzers in src)
+        run: dotnet build Instagram.slnx -c Release --no-restore
+      - name: Unit tests
+        run: dotnet test tests/Instagram.UnitTests -c Release --no-build --logger "trx;LogFileName=unit.trx" --results-directory test-results
+      - name: Architecture tests
+        run: dotnet test tests/Instagram.ArchitectureTests -c Release --no-build --logger "trx;LogFileName=architecture.trx" --results-directory test-results
+      - name: Integration tests (Testcontainers - real Cassandra, Postgres, Redis, RabbitMQ, RustFS)
+        run: dotnet test tests/Instagram.IntegrationTests -c Release --no-build --logger "trx;LogFileName=integration.trx" --results-directory test-results
+      - name: Vulnerable dependencies (fails on any known-vulnerable package)
+        run: |
+          dotnet list Instagram.slnx package --vulnerable --include-transitive 2>&1 | tee vuln.txt
+          ! grep -qE "has the following vulnerable packages" vuln.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-results
+          path: test-results
+
+  infrastructure:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.17.3"
+      - name: terraform fmt / init / validate (no credentials, nothing is applied)
+        working-directory: infrastructure/terraform
+        run: |
+          terraform fmt -check -recursive
+          terraform init -backend=false -input=false
+          terraform validate
+      - name: docker compose configuration
+        run: |
+          cp .env.example .env && sed -i 's/CHANGE_ME/ci-placeholder-0123456789abcdef0123456789abcdef/g' .env
+          docker compose -f docker-compose.yml -f docker-compose.perf.yml -f docker-compose.replicas.yml -f docker-compose.chaos.yml config -q
+          docker compose -p ig-cassandra-cluster -f docker-compose.cassandra-cluster.yml config -q
+
+  e2e:
+    if: github.event_name == 'schedule' || inputs.e2e
+    needs: build-and-test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - name: Generate local-only secrets
+        run: cp .env.example .env && scripts/dev-secrets.sh
+      - name: Build images and start the stack
+        run: |
+          scripts/build-images.sh
+          docker compose up -d --wait --wait-timeout 600
+      - name: Seed synthetic graph
+        run: benchmarks/run-benchmarks.sh seed
+        env: { USERS: "3000", CELEB_FOLLOWERS: "20000" }
+      - name: E2E + resilience suites
+        run: |
+          dotnet test tests/Instagram.EndToEndTests --logger "trx;LogFileName=e2e.trx" --results-directory test-results
+          dotnet test tests/Instagram.ResilienceTests --logger "trx;LogFileName=resilience.trx" --results-directory test-results
+      - name: Smoke benchmark (records numbers for this runner; not comparable with other hardware)
+        run: DURATION=20 RATES=100,250,500 benchmarks/run-benchmarks.sh ramp
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: e2e-results
+          path: |
+            test-results
+            artifacts/scenarios
+            benchmarks/Results
+      - name: Logs on failure
+        if: failure()
+        run: docker compose logs --tail 300

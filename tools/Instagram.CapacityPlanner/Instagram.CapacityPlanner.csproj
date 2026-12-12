@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Include="assumptions.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

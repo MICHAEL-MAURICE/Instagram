@@ -94,11 +94,15 @@ public sealed class ResilienceScenarios(Stack stack)
     [SkippableFact(DisplayName = "S06 media worker crashes right after the thumbnail step; job is redelivered and resumes from checkpoints")]
     public Task MediaWorkerCrashAfterThumbnail() => Scenario.RunAsync(stack, "S06", "Crash a media worker after generating a thumbnail", async s =>
     {
-        const string compose = "compose -f docker-compose.yml -f docker-compose.chaos.yml";
+        var compose = $"compose --project-directory {stack.Repo} -f {stack.Repo}/docker-compose.yml -f {stack.Repo}/docker-compose.chaos.yml";
         try
         {
-            await Stack.Docker($"{compose} --project-directory {stack.Repo} up -d --no-deps media-worker");
+            await Stack.Docker($"{compose} up -d --no-deps media-worker");
+            var env = await Stack.Docker("inspect -f \"{{range .Config.Env}}{{println .}}{{end}}\" instagram-media-worker-1");
+            Assert.Contains("Media__CrashAfterStep=thumb", env);
             await Stack.WaitHealthyAsync("instagram-media-worker-1", TimeSpan.FromMinutes(2));
+            // A named volume created before the image pre-created the mount point is root-owned: fix it up.
+            await Stack.Docker("exec -u root instagram-media-worker-1 chown app:app /var/media-work");
             await Stack.Docker("exec instagram-media-worker-1 rm -f /var/media-work/.crashed-thumb");
             var restartsBefore = int.Parse((await Stack.Docker("inspect -f {{.RestartCount}} instagram-media-worker-1")).Trim());
             var user = await stack.UserAsync("crashee");
@@ -116,7 +120,7 @@ public sealed class ResilienceScenarios(Stack stack)
         }
         finally
         {
-            await Stack.Docker($"compose --project-directory {stack.Repo} up -d --no-deps media-worker");
+            await Stack.Docker($"compose --project-directory {stack.Repo} -f {stack.Repo}/docker-compose.yml up -d --no-deps media-worker");
             await Stack.WaitHealthyAsync("instagram-media-worker-1", TimeSpan.FromMinutes(2));
         }
     });

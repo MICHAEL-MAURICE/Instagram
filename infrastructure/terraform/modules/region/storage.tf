@@ -32,7 +32,7 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "all" {
       sse_algorithm     = "aws:kms"
       kms_master_key_id = aws_kms_key.this.arn
     }
-    bucket_key_enabled = true   # one KMS data key per bucket-key period: avoids per-object KMS calls at 1k+ uploads/s
+    bucket_key_enabled = true # one KMS data key per bucket-key period: avoids per-object KMS calls at 1k+ uploads/s
   }
 }
 
@@ -44,7 +44,7 @@ resource "aws_s3_bucket_ownership_controls" "all" {
 
 resource "aws_s3_bucket_versioning" "media" {
   bucket = aws_s3_bucket.media.id
-  versioning_configuration { status = "Enabled" }   # required by cross-region replication
+  versioning_configuration { status = "Enabled" } # required by cross-region replication
 }
 
 resource "aws_s3_bucket_lifecycle_configuration" "temp" {

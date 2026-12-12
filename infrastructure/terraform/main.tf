@@ -121,11 +121,11 @@ module "cdn" {
   source    = "./modules/cdn"
   providers = { aws = aws.us_east_1 }
 
-  name                     = local.name
-  media_domain_name        = var.media_domain_name
-  certificate_arn          = var.cloudfront_certificate_arn
-  primary_bucket_domain    = module.primary.media_bucket_regional_domain
-  secondary_bucket_domain  = module.secondary.media_bucket_regional_domain
+  name                    = local.name
+  media_domain_name       = var.media_domain_name
+  certificate_arn         = var.cloudfront_certificate_arn
+  primary_bucket_domain   = module.primary.media_bucket_regional_domain
+  secondary_bucket_domain = module.secondary.media_bucket_regional_domain
 }
 
 # Bucket policies: only this distribution (Origin Access Control) may read media objects.
