@@ -1,0 +1,96 @@
+@page "/messages"
+@implements IDisposable
+@inject Api Api
+@inject Session Session
+@inject Realtime Realtime
+
+<main class="wide">
+    <div class="chat">
+        <div class="card"><div class="body">
+            <b>Conversations</b>
+            @foreach (var c in _conversations)
+            {
+                <div style="padding:6px 0;cursor:pointer;@(c.ConversationId == _active?.ConversationId ? "font-weight:700" : "")" @onclick="() => Open(c)">
+                    @(c.OtherUsername ?? c.OtherUserId.ToString()[..8])<div class="muted small">@c.LastPreview</div>
+                </div>
+            }
+            @if (_conversations.Count == 0) { <div class="muted small">No conversations yet. Use "Message" on a profile.</div> }
+        </div></div>
+        <div class="card"><div class="body">
+            @if (_recipient is not null || _active is not null)
+            {
+                <div style="min-height:300px;max-height:60vh;overflow-y:auto">
+                    @foreach (var m in _messages)
+                    {
+                        <div class="bubble @(m.SenderId == Session.Current?.UserId ? "mine" : "")">@m.Body</div>
+                    }
+                </div>
+                <div class="row">
+                    <input placeholder="Message…" @bind="_draft" @onkeydown="@(e => e.Key == "Enter" ? Send() : Task.CompletedTask)" />
+                    <button class="primary" @onclick="Send">Send</button>
+                </div>
+            }
+            else { <div class="empty">Select a conversation.</div> }
+            @if (_error is not null) { <div class="error">@_error</div> }
+        </div></div>
+    </div>
+</main>
+
+@code {
+    [SupplyParameterFromQuery(Name = "to")] public Guid? To { get; set; }
+    private List<ConversationDto> _conversations = [];
+    private ConversationDto? _active;
+    private Guid? _recipient;
+    private List<MessageDto> _messages = [];
+    private string _draft = "";
+    private string? _error;
+
+    protected override async Task OnInitializedAsync()
+    {
+        Realtime.Received += OnRealtime;
+        Realtime.Unread = 0;
+        await Reload();
+        if (To is { } to)
+        {
+            var existing = _conversations.FirstOrDefault(c => c.OtherUserId == to);
+            if (existing is not null) await Open(existing); else _recipient = to;
+        }
+    }
+
+    private async Task Reload()
+    {
+        try { _conversations = await Api.ConversationsAsync(); } catch (ApiException ex) { _error = ex.Message; }
+    }
+
+    private async Task Open(ConversationDto c)
+    {
+        _active = c; _recipient = c.OtherUserId;
+        try { _messages = (await Api.MessagesAsync(c.ConversationId)).OrderBy(m => m.SentAt).ToList(); } catch (ApiException ex) { _error = ex.Message; }
+    }
+
+    private async Task Send()
+    {
+        if (string.IsNullOrWhiteSpace(_draft) || _recipient is null) return;
+        try
+        {
+            var m = await Api.SendMessageAsync(_recipient.Value, _draft.Trim());
+            _messages.Add(m); _draft = ""; _error = null;
+            if (_active is null) { await Reload(); _active = _conversations.FirstOrDefault(c => c.ConversationId == m.ConversationId); }
+        }
+        catch (ApiException ex) { _error = ex.Message; }
+    }
+
+    private void OnRealtime(string kind, JsonElement payload)
+    {
+        if (kind != "message") return;
+        InvokeAsync(async () =>
+        {
+            Realtime.Unread = 0;
+            await Reload();
+            if (_active is not null && payload.TryGetProperty("conversationId", out var cid) && cid.GetGuid() == _active.ConversationId) await Open(_active);
+            StateHasChanged();
+        });
+    }
+
+    public void Dispose() => Realtime.Received -= OnRealtime;
+}

@@ -80,7 +80,11 @@ public static class ServiceDefaults
             o.AddServerHeader = false;
             o.Limits.MaxRequestBodySize = cfg.GetValue<long>("Hosting:MaxRequestBodyBytes", 1 * 1024 * 1024);
         });
-        builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.CamelCase);
+        builder.Services.ConfigureHttpJsonOptions(o =>
+        {
+            o.SerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.CamelCase;
+            o.SerializerOptions.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter());
+        });
 
         if (authentication)
             builder.Services.AddJwtAuthentication(cfg);

@@ -1,0 +1,123 @@
+@page "/"
+@implements IAsyncDisposable
+@inject Api Api
+@inject Session Session
+@inject Realtime Realtime
+@inject IJSRuntime JS
+
+<main>
+    @if (_tray.Count > 0)
+    {
+        <div class="card stories">
+            @foreach (var t in _tray)
+            {
+                <div class="story" @onclick="() => _viewing = t">
+                    <div class="ring"><img src="@StoryThumb(t)" alt="" /></div>
+                    <div class="small">@t.Username</div>
+                </div>
+            }
+        </div>
+    }
+    @if (_fresh > 0)
+    {
+        <button class="primary" style="width:100%;margin-bottom:12px" @onclick="Refresh">@_fresh new post(s) — refresh</button>
+    }
+    @if (_diag is not null)
+    {
+        <div class="diag">strategy=@_diag.Strategy ranking=@_diag.Ranking@(_diag.RankingFallback ? " (FALLBACK)" : "") push=@_diag.PushCandidates pull=@_diag.PullCandidates filtered=@_diag.Filtered cacheHit=@_diag.CacheHit degraded=@_diag.Degraded
+total=@_diag.TotalMs.ToString("0.0")ms candidates=@_diag.CandidateMs.ToString("0.0") celebMerge=@_diag.CelebrityMergeMs.ToString("0.0") hydrate=@_diag.HydrateMs.ToString("0.0") rank=@_diag.RankMs.ToString("0.0")@(_diag.Notes.Count > 0 ? "\nnotes: " + string.Join("; ", _diag.Notes) : "")</div>
+    }
+    @foreach (var item in _items)
+    {
+        <PostCard @key="item.Post.PostId" Post="item.Post" Source="@item.Source" Score="item.Score" OnDeleted="Removed" />
+    }
+    @if (_error is not null) { <div class="error">@_error <button class="secondary" @onclick="LoadMore">Retry</button></div> }
+    @if (_loading) { <div class="empty">Loading…</div> }
+    else if (_items.Count == 0 && _error is null) { <div class="empty">Your feed is empty. Follow someone or <a href="upload">post something</a>.</div> }
+    else if (_cursor is null && _items.Count > 0) { <div class="empty">You're all caught up.</div> }
+    <div id="feed-sentinel" style="height:1px"></div>
+</main>
+
+@if (_viewing is not null)
+{
+    <div class="overlay" @onclick="() => _viewing = null">
+        @{ var m = _viewing.Stories.First().Media.First(); }
+        @if (m.Kind == MediaKind.Video) { <video autoplay controls src="@(m.Urls.GetValueOrDefault("720p") ?? m.Urls.GetValueOrDefault("480p"))"></video> }
+        else { <img src="@(m.Urls.GetValueOrDefault("w1080") ?? m.Urls.Values.First())" alt="" /> }
+    </div>
+}
+
+@code {
+    private readonly List<FeedItemDto> _items = [];
+    private List<StoryTrayEntry> _tray = [];
+    private StoryTrayEntry? _viewing;
+    private FeedDiagnosticsDto? _diag;
+    private string? _cursor, _error;
+    private bool _loading, _end;
+    private int _fresh;
+    private DotNetObjectReference<Feed>? _ref;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await Session.LoadAsync();
+        if (!Session.IsSignedIn) return;
+        Realtime.Received += OnRealtime;
+        await LoadMore();
+        try { _tray = await Api.StoryTrayAsync(); } catch { }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool first)
+    {
+        if (first && Session.IsSignedIn)
+        {
+            _ref = DotNetObjectReference.Create(this);
+            await JS.InvokeVoidAsync("ig.observe", "feed-sentinel", _ref);
+        }
+    }
+
+    [JSInvokable] public Task OnSentinelVisible() => _cursor is not null && !_loading ? LoadMore() : Task.CompletedTask;
+
+    private async Task LoadMore()
+    {
+        if (_loading || _end) return;
+        _loading = true; _error = null; StateHasChanged();
+        try
+        {
+            var page = await Api.FeedAsync(_cursor);
+            var seen = _items.Select(i => i.Post.PostId).ToHashSet();
+            _items.AddRange(page.Items.Where(i => seen.Add(i.Post.PostId)));
+            _cursor = page.NextCursor;
+            _end = page.NextCursor is null;
+            _diag = page.Diagnostics;
+        }
+        catch (ApiException ex) { _error = ex.Message; }
+        catch (Exception ex) { _error = "Network error: " + ex.Message; }
+        finally { _loading = false; StateHasChanged(); }
+    }
+
+    private async Task Refresh()
+    {
+        _items.Clear(); _cursor = null; _end = false; _fresh = 0;
+        await LoadMore();
+    }
+
+    private void Removed(Guid postId) { _items.RemoveAll(i => i.Post.PostId == postId); }
+
+    private void OnRealtime(string kind, JsonElement payload)
+    {
+        if (kind == "feed") { _fresh++; InvokeAsync(StateHasChanged); }
+    }
+
+    private static string? StoryThumb(StoryTrayEntry t)
+    {
+        var m = t.Stories.FirstOrDefault()?.Media.FirstOrDefault();
+        return m?.Urls.GetValueOrDefault("thumb") ?? m?.Urls.GetValueOrDefault("poster");
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        Realtime.Received -= OnRealtime;
+        try { await JS.InvokeVoidAsync("ig.unobserve", "feed-sentinel"); } catch { }
+        _ref?.Dispose();
+    }
+}

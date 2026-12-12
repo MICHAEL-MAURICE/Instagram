@@ -1,0 +1,95 @@
+@page "/u/{Username}"
+@inject Api Api
+@inject Session Session
+
+<main>
+    @if (_error is not null) { <div class="error">@_error</div> }
+    @if (_profile is not null)
+    {
+        <div class="card"><div class="body">
+            <div class="row">
+                <div class="avatar" style="width:72px;height:72px;font-size:28px">@_profile.Username[..1].ToUpperInvariant()</div>
+                <div style="flex:1">
+                    <h2 style="margin:0">@_profile.Username @if (_profile.IsPrivate) { <span title="private">🔒</span> }</h2>
+                    <div>@_profile.DisplayName</div>
+                    <div class="muted small">@_profile.Posts posts · @_profile.Followers.ToString("N0") followers · @_profile.Following following · tier: @_profile.CelebrityState</div>
+                    @if (!string.IsNullOrWhiteSpace(_profile.Bio)) { <div>@_profile.Bio</div> }
+                </div>
+            </div>
+            <div class="row" style="margin-top:10px">
+                @if (_isMe)
+                {
+                    <label class="row small" style="width:auto"><input type="checkbox" style="width:auto" checked="@_profile.IsPrivate" @onchange="TogglePrivate" /> Private account</label>
+                    @if (_requests.Count > 0)
+                    {
+                        <span class="muted small">Requests:</span>
+                        @foreach (var r in _requests)
+                        {
+                            <button class="secondary small" @onclick="() => Approve(r.RequesterId)">Approve @r.Username</button>
+                        }
+                    }
+                }
+                else
+                {
+                    @if (_profile.ViewerFollows == true) { <button class="secondary" @onclick="Unfollow">Following</button> }
+                    else if (_profile.FollowRequested == true) { <button class="secondary" disabled>Requested</button> }
+                    else { <button class="primary" @onclick="Follow">Follow</button> }
+                    <a class="secondary" href="@($"messages?to={_profile.UserId}")" style="padding:8px 12px;border-radius:6px;background:#efefef;color:#262626">Message</a>
+                    <button class="secondary" @onclick="Block">Block</button>
+                }
+            </div>
+        </div></div>
+        @if (_posts is null) { <div class="empty">This account is private. Follow to see their posts.</div> }
+        else if (_posts.Count == 0) { <div class="empty">No posts yet.</div> }
+        else
+        {
+            <div class="grid">
+                @foreach (var p in _posts)
+                {
+                    <a href="" @onclick="() => _open = p" @onclick:preventDefault>
+                        <img loading="lazy" src="@(p.Media.FirstOrDefault()?.Urls.GetValueOrDefault("w320") ?? p.Media.FirstOrDefault()?.Urls.GetValueOrDefault("poster") ?? p.Media.FirstOrDefault()?.Urls.GetValueOrDefault("thumb"))" alt="" />
+                    </a>
+                }
+            </div>
+        }
+        @if (_open is not null)
+        {
+            <div style="margin-top:16px"><PostCard Post="_open" OnDeleted="Removed" /></div>
+        }
+    }
+</main>
+
+@code {
+    [Parameter] public string Username { get; set; } = "";
+    private ProfileDto? _profile;
+    private List<PostDto>? _posts;
+    private PostDto? _open;
+    private List<FollowRequestDto> _requests = [];
+    private string? _error;
+    private bool _isMe;
+
+    protected override async Task OnParametersSetAsync() => await Load();
+
+    private async Task Load()
+    {
+        _error = null; _open = null;
+        await Session.LoadAsync();
+        try
+        {
+            _profile = await Api.ProfileAsync(Username);
+            _isMe = _profile.UserId == Session.Current?.UserId;
+            try { _posts = (await Api.UserPostsAsync(_profile.UserId)).Items; }
+            catch (ApiException ex) when ((int)ex.Status == 403) { _posts = null; }
+            if (_isMe) _requests = await Api.FollowRequestsAsync();
+        }
+        catch (ApiException ex) { _error = ex.Message; _profile = null; }
+    }
+
+    private async Task Do(Func<Task> action) { try { await action(); await Load(); } catch (ApiException ex) { _error = ex.Message; } }
+    private Task Follow() => Do(() => Api.FollowAsync(_profile!.UserId));
+    private Task Unfollow() => Do(() => Api.UnfollowAsync(_profile!.UserId));
+    private Task Block() => Do(() => Api.BlockAsync(_profile!.UserId));
+    private Task Approve(Guid id) => Do(() => Api.ApproveFollowAsync(id));
+    private Task TogglePrivate(ChangeEventArgs e) => Do(() => Api.UpdateProfileAsync(null, null, e.Value is true));
+    private void Removed(Guid id) { _posts?.RemoveAll(p => p.PostId == id); _open = null; }
+}

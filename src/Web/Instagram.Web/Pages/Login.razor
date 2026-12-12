@@ -1,0 +1,48 @@
+@page "/login"
+@inject Api Api
+@inject Session Session
+@inject Realtime Realtime
+@inject NavigationManager Nav
+
+<main>
+    <div class="card"><div class="body stack">
+        <h1>@(_register ? "Create account" : "Sign in")</h1>
+        <input placeholder="Username" @bind="_username" autocomplete="username" />
+        @if (_register)
+        {
+            <input placeholder="Email (use a fake address for the demo)" @bind="_email" />
+            <input placeholder="Display name" @bind="_displayName" />
+        }
+        <input placeholder="Password" type="password" @bind="_password" autocomplete="@(_register ? "new-password" : "current-password")" />
+        @if (_error is not null) { <div class="error">@_error</div> }
+        <button class="primary" disabled="@_busy" @onclick="Submit">@(_register ? "Sign up" : "Log in")</button>
+        <div class="muted">
+            @(_register ? "Have an account?" : "No account?")
+            <a href="" @onclick="() => _register = !_register" @onclick:preventDefault>@(_register ? "Sign in" : "Sign up")</a>
+        </div>
+    </div></div>
+    <p class="muted small">Educational architecture demo. Not affiliated with Instagram or Meta. Do not use real personal data.</p>
+</main>
+
+@code {
+    private bool _register, _busy;
+    private string _username = "", _password = "", _email = "", _displayName = "";
+    private string? _error;
+
+    private async Task Submit()
+    {
+        _busy = true; _error = null;
+        try
+        {
+            var r = _register
+                ? await Api.RegisterAsync(_username.Trim(), _email.Trim(), _password, string.IsNullOrWhiteSpace(_displayName) ? null : _displayName.Trim())
+                : await Api.LoginAsync(_username.Trim(), _password);
+            await Session.SetAsync(new AuthInfo(r.AccessToken, r.ExpiresAt, r.UserId, r.Username, r.DisplayName, Session.HasAdminRole(r.AccessToken)));
+            await Realtime.StartAsync();
+            Nav.NavigateTo("");
+        }
+        catch (ApiException ex) { _error = ex.Message; }
+        catch (Exception ex) { _error = "Network error: " + ex.Message; }
+        finally { _busy = false; }
+    }
+}

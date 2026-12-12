@@ -1,0 +1,178 @@
+@page "/ops"
+@implements IDisposable
+@inject Api Api
+
+<main class="wide">
+    <h1>Engineering dashboard</h1>
+    <div class="muted small">Live from /api/ops/summary (RabbitMQ management API, Redis INFO, Prometheus) every 3 s · @(_at?.ToString("HH:mm:ss") ?? "—")</div>
+    @if (_error is not null) { <div class="error">@_error</div> }
+
+    <h3>Feed strategy (runtime switch, no redeploy)</h3>
+    <div class="row" style="max-width:720px">
+        <select @bind="_strategy"><option>Hybrid</option><option>Push</option><option>Pull</option></select>
+        <select @bind="_visibility"><option>Strict</option><option>Cached</option></select>
+        <label class="row small" style="width:auto"><input type="checkbox" style="width:auto" @bind="_ranking" /> ranking</label>
+        <button class="primary" @onclick="Apply">Apply</button>
+        <button class="secondary" @onclick="Reconcile">Run reconciliation</button>
+    </div>
+    @if (_message is not null) { <div class="ok small">@_message</div> }
+
+    @if (_summary is { } s)
+    {
+        <h3>Service-level indicators</h3>
+        <div class="tiles">
+            @foreach (var (label, key, unit) in Tiles)
+            {
+                <div class="tile"><div class="label">@label</div><div class="value">@Metric(s, key, unit)</div></div>
+            }
+            <div class="tile"><div class="label">Redis hit ratio</div><div class="value">@Pct(s, "redis", "hitRatio")</div><div class="small muted">@Str(s, "redis", "usedMemory") · @Str(s, "redis", "keys") keys · circuit @Str(s, "redis", "circuit")</div></div>
+        </div>
+
+        <h3>Likes per minute (last 10 min)</h3>
+        <svg class="spark" viewBox="0 0 100 40" preserveAspectRatio="none">
+            <polyline fill="none" stroke="#0095f6" stroke-width="1.5" points="@Spark(s)" />
+        </svg>
+
+        <h3>Queues</h3>
+        <table class="ops">
+            <tr><th>queue</th><th class="num">ready</th><th class="num">unacked</th><th class="num">consumers</th><th class="num">publish/s</th><th class="num">deliver/s</th><th class="num">ack/s</th><th></th></tr>
+            @if (s.TryGetProperty("queues", out var queues) && queues.ValueKind == JsonValueKind.Array)
+            {
+                @foreach (var q in queues.EnumerateArray().OrderBy(q => q.GetProperty("name").GetString()))
+                {
+                    var name = q.GetProperty("name").GetString()!;
+                    var ready = q.GetProperty("ready").GetInt64();
+                    <tr class="@(name.EndsWith(".dlq") && ready > 0 ? "error" : "")">
+                        <td>@name</td><td class="num">@ready</td><td class="num">@q.GetProperty("unacked")</td><td class="num">@q.GetProperty("consumers")</td>
+                        <td class="num">@q.GetProperty("publishRate")</td><td class="num">@q.GetProperty("deliverRate")</td><td class="num">@q.GetProperty("ackRate")</td>
+                        <td>@if (name.EndsWith(".dlq") && ready > 0) { <button class="secondary small" @onclick="() => Replay(name[..^4])">Replay</button> }</td>
+                    </tr>
+                }
+            }
+        </table>
+
+        <h3>Celebrity accounts (pull / merge-on-read)</h3>
+        <table class="ops">
+            <tr><th>user</th><th>state</th><th>since</th></tr>
+            @if (s.TryGetProperty("celebrities", out var celebs) && celebs.ValueKind == JsonValueKind.Array)
+            {
+                @foreach (var c in celebs.EnumerateArray().Take(50)) { <tr><td>@c.GetProperty("userId")</td><td>@c.GetProperty("state")</td><td>@c.GetProperty("since")</td></tr> }
+            }
+        </table>
+
+        <h3>Trending posts (likes, rolling)</h3>
+        <table class="ops">
+            @if (s.TryGetProperty("trending", out var trending) && trending.ValueKind == JsonValueKind.Array)
+            {
+                @foreach (var t in trending.EnumerateArray()) { <tr><td>@t.GetProperty("postId")</td><td class="num">@t.GetProperty("likes")</td></tr> }
+            }
+        </table>
+
+        <h3>Moderation review queue</h3>
+        <table class="ops">
+            @foreach (var m in _moderation)
+            {
+                var id = m.GetProperty("mediaId").GetGuid();
+                <tr><td>@id</td><td>@(m.TryGetProperty("reason", out var r) ? r.ToString() : "")</td>
+                    <td><button class="secondary small" @onclick="() => Approve(id)">Approve</button> <button class="secondary small" @onclick="() => Reject(id)">Reject</button></td></tr>
+            }
+            @if (_moderation.Count == 0) { <tr><td class="muted">empty</td></tr> }
+        </table>
+    }
+</main>
+
+@code {
+    private static readonly (string Label, string Key, string Unit)[] Tiles =
+    [
+        ("Feed RPS", "feedRps", ""), ("Feed p50", "feedP50Ms", "ms"), ("Feed p95", "feedP95Ms", "ms"), ("Feed p99", "feedP99Ms", "ms"),
+        ("Celebrity merge p95", "celebrityMergeP95Ms", "ms"), ("Fan-out completion p95", "fanoutCompletionP95Ms", "ms"),
+        ("Feed rows written/s", "feedRowsWrittenPerSec", ""), ("Upload chunks/s", "uploadChunksPerSec", ""),
+        ("Media processing p95", "mediaProcessingP95Ms", "ms"), ("Ranking fallbacks/s", "rankingFallbackPerSec", ""),
+        ("App cache hit ratio", "cacheHitRatio", "%")
+    ];
+
+    private JsonElement? _summary;
+    private List<JsonElement> _moderation = [];
+    private DateTime? _at;
+    private string? _error, _message;
+    private string _strategy = "Hybrid", _visibility = "Strict";
+    private bool _ranking = true;
+    private Timer? _timer;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var cfg = await Api.FeedConfigAsync();
+            _strategy = cfg.GetProperty("strategy").GetString()!;
+            _visibility = cfg.GetProperty("visibility").GetString()!;
+            _ranking = cfg.GetProperty("rankingEnabled").GetBoolean();
+        }
+        catch (ApiException ex) { _error = ex.Message; }
+        await Refresh();
+        _timer = new Timer(_ => InvokeAsync(Refresh), null, 3000, 3000);
+    }
+
+    private async Task Refresh()
+    {
+        try
+        {
+            _summary = await Api.OpsSummaryAsync();
+            var mod = await Api.ModerationQueueAsync();
+            _moderation = mod.ValueKind == JsonValueKind.Array ? mod.EnumerateArray().ToList() : [];
+            _at = DateTime.Now; _error = null;
+        }
+        catch (ApiException ex) { _error = ex.Message; }
+        catch (Exception ex) { _error = ex.Message; }
+        StateHasChanged();
+    }
+
+    private async Task Apply()
+    {
+        try { await Api.SetFeedConfigAsync(_strategy, _visibility, _ranking); _message = $"Applied: {_strategy}/{_visibility}/ranking={_ranking}"; }
+        catch (ApiException ex) { _error = ex.Message; }
+    }
+
+    private async Task Reconcile()
+    {
+        try { _message = "Reconciliation: " + (await Api.ReconcileAsync()).ToString(); } catch (ApiException ex) { _error = ex.Message; }
+    }
+
+    private async Task Replay(string queue)
+    {
+        try { _message = $"Replayed from {queue}.dlq: " + (await Api.ReplayDlqAsync(queue)).GetProperty("replayed"); await Refresh(); }
+        catch (ApiException ex) { _error = ex.Message; }
+    }
+
+    private Task Approve(Guid id) => Moderate(id, "approve");
+    private Task Reject(Guid id) => Moderate(id, "reject");
+
+    private async Task Moderate(Guid id, string decision)
+    {
+        try { await Api.ModerateAsync(id, decision); await Refresh(); } catch (ApiException ex) { _error = ex.Message; }
+    }
+
+    private static string Metric(JsonElement s, string key, string unit)
+    {
+        if (!s.TryGetProperty("metrics", out var m) || m.ValueKind != JsonValueKind.Object || !m.TryGetProperty(key, out var v) || v.ValueKind != JsonValueKind.Number) return "—";
+        var d = v.GetDouble();
+        return unit == "%" ? $"{d * 100:0.0}%" : unit == "ms" ? $"{d:0.0} ms" : $"{d:0.0}";
+    }
+
+    private static string Pct(JsonElement s, string obj, string key) =>
+        s.TryGetProperty(obj, out var o) && o.TryGetProperty(key, out var v) && v.ValueKind == JsonValueKind.Number ? $"{v.GetDouble() * 100:0.0}%" : "—";
+
+    private static string Str(JsonElement s, string obj, string key) =>
+        s.TryGetProperty(obj, out var o) && o.TryGetProperty(key, out var v) ? v.ToString() : "—";
+
+    private static string Spark(JsonElement s)
+    {
+        if (!s.TryGetProperty("likesPerMinute", out var arr) || arr.ValueKind != JsonValueKind.Array) return "";
+        var values = arr.EnumerateArray().Select(v => v.GetDouble()).Reverse().ToArray();
+        if (values.Length == 0) return "";
+        var max = Math.Max(1, values.Max());
+        return string.Join(" ", values.Select((v, i) => FormattableString.Invariant($"{i * 100.0 / Math.Max(1, values.Length - 1):0.0},{38 - v / max * 36:0.0}")));
+    }
+
+    public void Dispose() => _timer?.Dispose();
+}

@@ -36,7 +36,7 @@ public sealed class UploadSweeper(IServiceScopeFactory scopes, IOptions<StorageO
 
         await using var tx = await db.Database.BeginTransactionAsync(ct);
         var expired = await db.Sessions.FromSqlInterpolated($"""
-            SELECT * FROM uploads.upload_sessions
+            SELECT *, xmin FROM uploads.upload_sessions
             WHERE "Status" IN ('Initiated','Uploading','Cancelled','Failed') AND "ExpiresAt" < {now}
             LIMIT 100 FOR UPDATE SKIP LOCKED
             """).ToListAsync(ct);

@@ -53,7 +53,8 @@ public sealed class CassandraOutboxRelay(CassandraSessionProvider db, IEventPubl
 {
     private const int LeaseSeconds = 15;
     private readonly string _relay = env.ApplicationName;
-    private readonly string _owner = $"{Environment.MachineName}:{Environment.ProcessId}:{Guid.NewGuid():N}"[..48];
+    private readonly string _owner = Truncate($"{Environment.MachineName}:{Environment.ProcessId}:{Guid.NewGuid():N}", 64);
+    private static string Truncate(string s, int max) => s.Length <= max ? s : s[..max];
     private readonly Dictionary<int, (long Bucket, Guid? Last)> _checkpoints = new();
     private readonly HashSet<int> _owned = new();
     private readonly Dictionary<int, DateTimeOffset> _ownedSince = new();
@@ -105,10 +106,25 @@ public sealed class CassandraOutboxRelay(CassandraSessionProvider db, IEventPubl
                 rs = await db.ExecuteAsync("outbox.lease.acquire", $"INSERT INTO outbox_leases (relay, shard, owner) VALUES (?,?,?) IF NOT EXISTS USING TTL {LeaseSeconds}", ConsistencyLevel.LocalQuorum, false, _relay, shard, _owner);
             var applied = rs.First().GetValue<bool>("[applied]");
             if (applied) { if (_owned.Add(shard)) _ownedSince[shard] = DateTimeOffset.UtcNow; }
-            else { _owned.Remove(shard); _checkpoints.Remove(shard); _ownedSince.Remove(shard); }
+            else
+            {
+                _owned.Remove(shard); _checkpoints.Remove(shard); _ownedSince.Remove(shard);
+                foreach (var k in _highWater.Keys.Where(k => k.Shard == shard).ToList()) _highWater.Remove(k);
+            }
         }
     }
 
+    // Per (shard, bucket) high-water mark of event ids already relayed by this process.
+    private readonly Dictionary<(int Shard, long Bucket), Guid> _highWater = new();
+
+    /// <summary>
+    /// Relays new events of one shard. The checkpoint is the oldest minute bucket that may still receive
+    /// writes ("open"); every open bucket up to now is read from its in-memory high-water mark. A bucket is
+    /// sealed (checkpoint advances past it) once it is more than 2 minutes old, which tolerates writer clock
+    /// skew. Events committed late *below* a high-water mark are caught by the periodic sweep.
+    /// After a restart, open buckets beyond the persisted point are re-read: duplicates are possible
+    /// (at-least-once) and absorbed by idempotent consumers.
+    /// </summary>
     private async Task<int> PumpShardAsync(int shard, CancellationToken ct)
     {
         var nowBucket = DateTimeOffset.UtcNow.ToUnixTimeSeconds() / 60;
@@ -117,35 +133,43 @@ public sealed class CassandraOutboxRelay(CassandraSessionProvider db, IEventPubl
             var rs = await db.ExecuteAsync("outbox.cp.get", "SELECT bucket, last_event_id FROM outbox_checkpoints WHERE relay=? AND shard=?", ConsistencyLevel.LocalQuorum, true, _relay, shard);
             var row = rs.FirstOrDefault();
             cp = row is null ? (nowBucket - 5, null) : (row.GetValue<long>("bucket"), row.IsNull("last_event_id") ? null : row.GetValue<Guid>("last_event_id"));
+            if (cp.Last is { } persisted) _highWater[(shard, cp.Bucket)] = persisted;
         }
 
         var published = 0;
         var upper = Buckets.MaxTimeUuid(DateTimeOffset.UtcNow - SafetyLag);
-        while (cp.Bucket <= nowBucket && !ct.IsCancellationRequested)
+        for (var b = cp.Bucket; b <= nowBucket && !ct.IsCancellationRequested; b++)
         {
-            RowSet rows = cp.Last is { } last
-                ? await db.ExecuteAsync("outbox.read", "SELECT event_id, envelope FROM outbox_events WHERE shard=? AND bucket=? AND event_id > ? AND event_id <= ? LIMIT 200", ConsistencyLevel.LocalQuorum, true, shard, cp.Bucket, last, upper)
-                : await db.ExecuteAsync("outbox.read", "SELECT event_id, envelope FROM outbox_events WHERE shard=? AND bucket=? AND event_id <= ? LIMIT 200", ConsistencyLevel.LocalQuorum, true, shard, cp.Bucket, upper);
-            var list = rows.ToList();
-            foreach (var r in list)
+            while (true)
             {
-                var id = r.GetValue<Guid>("event_id");
-                if (!_recent.ContainsKey(id))
+                var hw = _highWater.TryGetValue((shard, b), out var h) ? h : (Guid?)null;
+                RowSet rows = hw is { } last
+                    ? await db.ExecuteAsync("outbox.read", "SELECT event_id, envelope FROM outbox_events WHERE shard=? AND bucket=? AND event_id > ? AND event_id <= ? LIMIT 200", ConsistencyLevel.LocalQuorum, true, shard, b, last, upper)
+                    : await db.ExecuteAsync("outbox.read", "SELECT event_id, envelope FROM outbox_events WHERE shard=? AND bucket=? AND event_id <= ? LIMIT 200", ConsistencyLevel.LocalQuorum, true, shard, b, upper);
+                var list = rows.ToList();
+                foreach (var r in list)
                 {
-                    var env = JsonSerializer.Deserialize<EventEnvelope>(r.GetValue<string>("envelope"), EventSerializer.Options)!;
-                    await publisher.PublishEnvelopeAsync(env, ct); // throws if broker unavailable -> checkpoint not advanced
-                    _recent[id] = DateTime.UtcNow;
-                    published++;
-                    Telemetry.OutboxDispatched.Add(1);
+                    var id = r.GetValue<Guid>("event_id");
+                    if (!_recent.ContainsKey(id))
+                    {
+                        var env = JsonSerializer.Deserialize<EventEnvelope>(r.GetValue<string>("envelope"), EventSerializer.Options)!;
+                        await publisher.PublishEnvelopeAsync(env, ct); // throws if broker unavailable -> high-water not advanced
+                        _recent[id] = DateTime.UtcNow;
+                        published++;
+                        Telemetry.OutboxDispatched.Add(1);
+                    }
+                    _highWater[(shard, b)] = id;
                 }
-                cp = (cp.Bucket, id);
+                if (list.Count < 200) break;
             }
-            if (list.Count == 200) continue;
-            // Only move past a minute bucket once it is safely in the past (writers may still be appending
-            // to the current minute; allow 2 minutes for clock skew between writers).
-            if (cp.Bucket < nowBucket - 2) cp = (cp.Bucket + 1, null);
-            else break;
         }
+        // Seal buckets that can no longer receive writes.
+        while (cp.Bucket < nowBucket - 2)
+        {
+            _highWater.Remove((shard, cp.Bucket));
+            cp = (cp.Bucket + 1, null);
+        }
+        cp = (cp.Bucket, _highWater.TryGetValue((shard, cp.Bucket), out var keep) ? keep : null);
         _checkpoints[shard] = cp;
         if (published > 0 || DateTime.UtcNow.Second % 10 == 0)
             await db.ExecuteAsync("outbox.cp.put", "INSERT INTO outbox_checkpoints (relay, shard, bucket, last_event_id) VALUES (?,?,?,?)", ConsistencyLevel.LocalQuorum, true, _relay, shard, cp.Bucket, cp.Last);
@@ -159,7 +183,7 @@ public sealed class CassandraOutboxRelay(CassandraSessionProvider db, IEventPubl
         var published = 0;
         var nowBucket = DateTimeOffset.UtcNow.ToUnixTimeSeconds() / 60;
         if (!_checkpoints.TryGetValue(shard, out var cp) || !_ownedSince.TryGetValue(shard, out var since)) return 0;
-        for (var b = Math.Max(nowBucket - 10, 0); b <= cp.Bucket; b++)
+        for (var b = Math.Max(nowBucket - 10, 0); b <= nowBucket; b++)
         {
             var rows = await db.ExecuteAsync("outbox.sweep", "SELECT event_id, envelope FROM outbox_events WHERE shard=? AND bucket=?", ConsistencyLevel.LocalQuorum, true, shard, b);
             foreach (var r in rows)
@@ -167,7 +191,8 @@ public sealed class CassandraOutboxRelay(CassandraSessionProvider db, IEventPubl
                 var id = r.GetValue<Guid>("event_id");
                 if (_recent.ContainsKey(id)) continue;
                 // Anything at or before the checkpoint that we did not publish in this process lifetime.
-                if (cp.Last is { } last && b == cp.Bucket && Buckets.CompareTimeUuid(id, last) > 0) continue;
+                if (!_highWater.TryGetValue((shard, b), out var hw) && b >= cp.Bucket) continue; // pump has not read this bucket yet
+                if (b >= cp.Bucket && Buckets.CompareTimeUuid(id, hw) > 0) continue;              // above high-water: pump's job
                 // Only events written while this instance owned the shard (earlier ones were the previous owner's).
                 if (Buckets.TimeOf(id) < since - TimeSpan.FromSeconds(10)) { _recent[id] = DateTime.UtcNow; continue; }
                 var env = JsonSerializer.Deserialize<EventEnvelope>(r.GetValue<string>("envelope"), EventSerializer.Options)!;

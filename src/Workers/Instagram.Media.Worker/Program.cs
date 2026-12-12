@@ -27,7 +27,7 @@ builder.Services.AddSingleton<IModerationProvider>(sp =>
 {
     var o = sp.GetRequiredService<IOptions<MediaWorkerOptions>>().Value;
     sp.GetRequiredService<ILogger<Program>>().LogWarning("Moderation: DEMO keyword provider (filename rules only). NOT production moderation.");
-    return new DemoKeywordModerationProvider(o.ModerationReviewKeywords, o.ModerationBlockKeywords);
+    return new DemoKeywordModerationProvider(o.ModerationReviewKeywords.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries), o.ModerationBlockKeywords.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries));
 });
 
 builder.Services.AddSocialData(builder.Configuration);

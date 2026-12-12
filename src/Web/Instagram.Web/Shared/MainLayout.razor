@@ -1,0 +1,56 @@
+@inherits LayoutComponentBase
+@implements IDisposable
+@inject Session Session
+@inject Realtime Realtime
+@inject NavigationManager Nav
+
+@if (!_loaded) { <div class="boot">Loading…</div> }
+else
+{
+    @if (Session.IsSignedIn)
+    {
+        <header class="top">
+            <a class="brand" href="">Instagram<span class="muted small"> · distributed demo</span></a>
+            <nav>
+                <NavLink href="" Match="NavLinkMatch.All">Feed</NavLink>
+                <NavLink href="upload">New post</NavLink>
+                <NavLink href="messages">Messages</NavLink>
+                <NavLink href="notifications">Activity@if (Realtime.Unread > 0) {<span class="badge">@Realtime.Unread</span>}</NavLink>
+                <NavLink href="@($"u/{Session.Current!.Username}")">Profile</NavLink>
+                @if (Session.Current!.IsAdmin) { <NavLink href="ops">Ops</NavLink> }
+                <a href="" @onclick="SignOut" @onclick:preventDefault>Sign out</a>
+            </nav>
+        </header>
+    }
+    @Body
+}
+
+@code {
+    private bool _loaded;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await Session.LoadAsync();
+        _loaded = true;
+        Session.Changed += OnChanged;
+        Realtime.Received += OnRealtime;
+        if (Session.IsSignedIn) await Realtime.StartAsync();
+        else if (!Nav.Uri.Contains("/login")) Nav.NavigateTo("login");
+    }
+
+    private void OnChanged() => InvokeAsync(StateHasChanged);
+    private void OnRealtime(string kind, JsonElement _) => InvokeAsync(StateHasChanged);
+
+    private async Task SignOut()
+    {
+        await Realtime.StopAsync();
+        await Session.SignOutAsync();
+        Nav.NavigateTo("login");
+    }
+
+    public void Dispose()
+    {
+        Session.Changed -= OnChanged;
+        Realtime.Received -= OnRealtime;
+    }
+}

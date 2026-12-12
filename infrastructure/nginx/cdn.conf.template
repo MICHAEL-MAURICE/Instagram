@@ -47,6 +47,7 @@ server {
         proxy_connect_timeout 2s;
         proxy_read_timeout 15s;
         proxy_pass http://media_origin/${MEDIA_BUCKET}$uri;
+        proxy_hide_header Cache-Control;
         proxy_hide_header x-amz-request-id;
         proxy_hide_header x-amz-id-2;
         expires 365d;
@@ -71,6 +72,7 @@ server {
         proxy_set_header Connection "";
         proxy_next_upstream error timeout http_500 http_502 http_503 http_504 http_404;
         proxy_pass http://media_origin/${MEDIA_BUCKET}$uri;
+        proxy_hide_header Cache-Control;
         add_header Cache-Control "private, max-age=300" always;
         add_header X-Cache-Status $upstream_cache_status always;
     }
