@@ -46,6 +46,9 @@ measured run.
 * The upload benchmark used a single-chunk file. Replaced with an 11.6 MB multi-chunk file.
 * S06 timed out. The media work directory on a named volume was root-owned, so the worker could not resume. Fixed with a
   Dockerfile `mkdir` + `chown`, and the test fixes up existing volumes.
+* S11 failed in the final run (2.27 % 503s while Redis was paused). The cause was the new 128 + 64 feed limiter combined with 1 s
+  Redis command timeouts. Timeouts were lowered to 250 ms in compose, the code default and Terraform (Terraform had set none, so
+  the client default of 5 s would have applied). The failing TRX and record are kept in `docs/testing/results/superseded/`.
 * Terraform autoscaling watched the wrong queue name (`feed.fanout`, should be `fanout.batches`).
 * Maintenance-worker histogram names lacked the `_milliseconds` unit suffix used by the dashboards.
 * Several documentation statements that did not match the code were corrected after verification: CRR scope, reconciliation

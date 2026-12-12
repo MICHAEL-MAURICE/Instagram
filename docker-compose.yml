@@ -20,7 +20,7 @@ x-dotnet-env: &dotnet-env
   Cassandra__ContactPoints__0: cassandra
   Cassandra__LocalDatacenter: datacenter1
   Cassandra__ApplySchema: "false"
-  Redis__Configuration: redis:6379,abortConnect=false,connectTimeout=2000,syncTimeout=1000,password=${REDIS_PASSWORD:?}
+  Redis__Configuration: redis:6379,abortConnect=false,connectTimeout=2000,syncTimeout=250,asyncTimeout=250,password=${REDIS_PASSWORD:?}
   RabbitMq__Host: rabbitmq
   RabbitMq__Username: ${RABBITMQ_USER:-instagram}
   RabbitMq__Password: ${RABBITMQ_PASSWORD:?}

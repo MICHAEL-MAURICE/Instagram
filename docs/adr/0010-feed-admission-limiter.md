@@ -39,6 +39,12 @@ Ramp, SLO p99 ≤ 500 ms and errors ≤ 1 %, 30 s steps:
 * 128 + 64 is kept as the default because predictable tail latency under spikes matters more for a feed than serving the last
   ~15 % of a saturated host. Run-to-run variance at the knee on this shared 4-vCPU host is of the same order as the difference,
   so the two ramps differ by at most one step.
+* **Interaction with dependency timeouts.** In the final test run, S11 (Redis paused at 200 rps) **failed** with 2.27 % 503s
+  under this limiter. It had passed with 0 errors under 512 + 256. Each request held a permit while it waited on the 1 s Redis
+  timeout until the breaker opened: 200 rps × 1 s ≈ 200 requests in flight, more than the 192 that 128 + 64 admits. The limiter
+  was kept and the Redis command timeouts were lowered to 250 ms (compose, code default, Terraform), so a hung Redis holds about
+  50 permits. A tight limiter requires every dependency timeout to be well below permits ÷ rate. The S11 re-run result is in
+  `docs/testing/TEST-RESULTS.md`.
 * Goodput under 2× overload stays below the sustainable rate whatever the limiter, because rejections still cost gateway and
   feed-api CPU. The next step is adaptive admission at the gateway, driven by observed latency, so that rejected requests cost
   almost nothing. Not implemented.

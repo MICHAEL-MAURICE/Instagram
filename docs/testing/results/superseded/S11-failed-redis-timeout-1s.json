@@ -1,0 +1,72 @@
+{
+  "id": "S11",
+  "title": "Disable Redis and measure system behavior",
+  "status": "Failed",
+  "error": "TrueException: error rate during Redis outage 2.27 %",
+  "executedAtUtc": "2026-12-12T11:05:40.8233895+00:00",
+  "durationSeconds": 57.8,
+  "measurements": {
+    "baseline": {
+      "TargetRps": 200,
+      "OkRps": 200.1,
+      "ErrorRate": 0,
+      "p50": 11.44,
+      "p95": 43.07,
+      "p99": 78.85,
+      "StatusCodes": {
+        "200": 4000
+      },
+      "diag": {
+        "sampled": 800,
+        "cacheHitRatio": 0.4188,
+        "rankingFallbackRatio": 0,
+        "degradedRatio": 0,
+        "avgPushCandidates": 11.1,
+        "avgPullCandidates": 19.4,
+        "avgServerTotalMs": 12.97,
+        "avgCandidateMs": 2.53,
+        "avgCelebrityMergeMs": 0.03,
+        "avgHydrateMs": 3.43,
+        "avgRankMs": 2.22,
+        "strategies": {
+          "Hybrid/weighted": 800
+        }
+      }
+    },
+    "redisPaused": {
+      "TargetRps": 200,
+      "OkRps": 195.5,
+      "ErrorRate": 0.02267,
+      "p50": 11.42,
+      "p95": 82.69,
+      "p99": 1515.52,
+      "StatusCodes": {
+        "200": 5864,
+        "503": 136
+      },
+      "diag": {
+        "sampled": 1172,
+        "cacheHitRatio": 0,
+        "rankingFallbackRatio": 0.006,
+        "degradedRatio": 1,
+        "avgPushCandidates": 35.7,
+        "avgPullCandidates": 32.4,
+        "avgServerTotalMs": 47.17,
+        "avgCandidateMs": 7.38,
+        "avgCelebrityMergeMs": 0.07,
+        "avgHydrateMs": 3.4,
+        "avgRankMs": 2.48,
+        "strategies": {
+          "Hybrid/chronological": 7,
+          "Hybrid/weighted": 1165
+        }
+      }
+    },
+    "likeWhileRedisDown": 200,
+    "degradedNotes": [
+      "redis-unavailable: push feed read from Cassandra"
+    ],
+    "redisCircuitDuringOutage": "open"
+  },
+  "notes": []
+}

@@ -116,7 +116,7 @@ resource "aws_ecs_task_definition" "svc" {
       { name = "Storage__QuarantineBucket", value = aws_s3_bucket.quarantine.id },
       { name = "Storage__MediaBucket", value = aws_s3_bucket.media.id },
       { name = "Storage__PublicBaseUrl", value = var.media_public_url },
-      { name = "Redis__Configuration", value = "${aws_elasticache_replication_group.this.configuration_endpoint_address}:6379,ssl=true" },
+      { name = "Redis__Configuration", value = "${aws_elasticache_replication_group.this.configuration_endpoint_address}:6379,ssl=true,abortConnect=false,connectTimeout=2000,syncTimeout=250,asyncTimeout=250" },
       { name = "RabbitMq__Uri", value = aws_mq_broker.this.instances[0].endpoints[0] },
       { name = "OTEL_EXPORTER_OTLP_ENDPOINT", value = "http://localhost:4317" }
     ]
