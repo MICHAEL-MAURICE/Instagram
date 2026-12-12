@@ -15,7 +15,11 @@ public sealed record CachePolicy
 
 public sealed class RedisOptions
 {
-    public string Configuration { get; set; } = "localhost:6379,abortConnect=false,connectTimeout=2000,syncTimeout=1000,asyncTimeout=1000";
+    /// <summary>
+    /// Command timeouts are 250 ms: Redis answers in about 1 ms, and a longer timeout makes every in-flight request hold an
+    /// admission permit while Redis hangs (S11 failed with 1 s timeouts and the 128+64 feed limiter; see ADR-0010).
+    /// </summary>
+    public string Configuration { get; set; } = "localhost:6379,abortConnect=false,connectTimeout=2000,syncTimeout=250,asyncTimeout=250";
     /// <summary>Consecutive failures that open the Redis circuit.</summary>
     public int FailureThreshold { get; set; } = 3;
     public int OpenSeconds { get; set; } = 5;
