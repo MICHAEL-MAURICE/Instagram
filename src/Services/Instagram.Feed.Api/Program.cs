@@ -27,7 +27,9 @@ builder.Services.AddRateLimiter(o =>
 {
     o.RejectionStatusCode = StatusCodes.Status503ServiceUnavailable;
     o.OnRejected = (ctx, _) => { ctx.HttpContext.Response.Headers.RetryAfter = "1"; return ValueTask.CompletedTask; };
-    o.AddConcurrencyLimiter("feed", l => { l.PermitLimit = builder.Configuration.GetValue("Feed:MaxConcurrentRequests", 512); l.QueueLimit = 256; });
+    // 128 permits + 64 queued: chosen by the limiter experiment (docs/performance/PERFORMANCE.md, optimization 2). A deeper
+    // queue (512+256) only added latency to admitted requests under overload without raising goodput.
+    o.AddConcurrencyLimiter("feed", l => { l.PermitLimit = builder.Configuration.GetValue("Feed:MaxConcurrentRequests", 128); l.QueueLimit = builder.Configuration.GetValue("Feed:MaxQueuedRequests", 64); });
 });
 
 var app = builder.Build();

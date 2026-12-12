@@ -261,6 +261,25 @@ async Task FanoutAsync()
             var created = Stopwatch.StartNew();
             var postId = await api.CreatePostAsync([mediaId], $"fanout experiment {strategy} {kind}");
             var createMs = created.Elapsed.TotalMilliseconds;
+            // Visibility (polled concurrently with the fan-out watch, starting right after the post is created):
+            // sample physical followers and poll their first feed page every 250 ms until the post shows up.
+            var sample = m.FollowerSamples.TryGetValue(author.Id, out var s) ? s.Take(a.Int("followers-sample", 30)).ToList() : [];
+            var visibleAfter = new List<double>(); var readMs = new List<double>();
+            var visibility = Parallel.ForEachAsync(sample, new ParallelOptions { MaxDegreeOfParallelism = 8 }, async (f, ct) =>
+            {
+                var u = m.Users.FirstOrDefault(x => x.Id == f);
+                if (u is null) return;
+                var fa = new ApiClient(http, minter.Mint(u.Id, u.Username));
+                for (var i = 0; i < 240; i++)
+                {
+                    var t = Stopwatch.StartNew();
+                    var feed = await fa.FeedAsync(limit: 50, ct: ct);
+                    lock (readMs) readMs.Add(t.Elapsed.TotalMilliseconds);
+                    if (ApiClient.PostIds(feed).Contains(postId)) { lock (visibleAfter) visibleAfter.Add(created.Elapsed.TotalSeconds); return; }
+                    await Task.Delay(250, ct);
+                }
+            });
+
             // Watch the fan-out counter until it is stable for 5 s (or 180 s timeout).
             double last = before, lastChangeAt = 0;
             while (created.Elapsed.TotalSeconds < 180)
@@ -270,23 +289,7 @@ async Task FanoutAsync()
                 if (now != last) { last = now; lastChangeAt = created.Elapsed.TotalSeconds; }
                 else if (created.Elapsed.TotalSeconds - lastChangeAt > 5 && created.Elapsed.TotalSeconds > 6) break;
             }
-            // Visibility: sample physical followers and poll their first feed page until the post shows up.
-            var sample = m.FollowerSamples.TryGetValue(author.Id, out var s) ? s.Take(a.Int("followers-sample", 30)).ToList() : [];
-            var visibleAfter = new List<double>(); var readMs = new List<double>();
-            await Parallel.ForEachAsync(sample, new ParallelOptions { MaxDegreeOfParallelism = 8 }, async (f, ct) =>
-            {
-                var u = m.Users.FirstOrDefault(x => x.Id == f);
-                if (u is null) return;
-                var fa = new ApiClient(http, minter.Mint(u.Id, u.Username));
-                for (var i = 0; i < 60; i++)
-                {
-                    var t = Stopwatch.StartNew();
-                    var feed = await fa.FeedAsync(limit: 50, ct: ct);
-                    lock (readMs) readMs.Add(t.Elapsed.TotalMilliseconds);
-                    if (ApiClient.PostIds(feed).Contains(postId)) { lock (visibleAfter) visibleAfter.Add(created.Elapsed.TotalSeconds); return; }
-                    await Task.Delay(1000, ct);
-                }
-            });
+            await visibility;
             readMs.Sort(); visibleAfter.Sort();
             var row = new
             {

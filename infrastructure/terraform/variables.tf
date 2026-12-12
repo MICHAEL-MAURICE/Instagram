@@ -115,7 +115,7 @@ variable "services" {
     feed-api           = { cpu = 2048, memory = 4096, min = 6, max = 200, cpu_target = 50, public = false }
     ranking-grpc       = { cpu = 2048, memory = 4096, min = 3, max = 100, cpu_target = 55, public = false }
     notifications-api  = { cpu = 512, memory = 1024, min = 2, max = 40, cpu_target = 60, public = false }
-    fanout-worker      = { cpu = 1024, memory = 2048, min = 3, max = 150, cpu_target = 65, public = false, queue = "feed.fanout" }
+    fanout-worker      = { cpu = 1024, memory = 2048, min = 3, max = 150, cpu_target = 65, public = false, queue = "fanout.batches" }
     media-worker       = { cpu = 4096, memory = 8192, min = 4, max = 400, cpu_target = 70, public = false, queue = "media.processing" }
     maintenance-worker = { cpu = 512, memory = 1024, min = 2, max = 10, cpu_target = 60, public = false }
   }

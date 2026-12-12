@@ -120,7 +120,7 @@ public sealed class CassandraClusterScenario(Stack stack)
             Assert.Equal(0, after.Failed);
             var repair = await Stack.Docker($"exec {Project}-cass3-1 nodetool repair -pr instagram", 600_000);
             s.Measure("repairOnRestartedNode", repair.Contains("exit") ? repair : "completed");
-            s.Note("Writes made while cass3 was down reached it through hinted handoff and the anti-entropy repair above.");
+            s.Note("Writes made while cass3 was down are delivered by hinted handoff (not separately measured); the repair above makes the restarted replica consistent.");
         }
         finally
         {

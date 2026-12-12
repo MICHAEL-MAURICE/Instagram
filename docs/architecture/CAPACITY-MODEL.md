@@ -28,7 +28,7 @@ Inputs marked *(doc)* come from the case study; the rest are explicit assumption
 | Feed table (TTL 30 d, RF 3) | 173 TB | 90 B/row incl. overhead |
 | Write amplification avoided by hybrid | 702.9x of regular fan-out | 173,611,111 rows/s not written |
 | Redis (precomputed feeds + hot post metadata, x2 replicas) | 3.68 TB | 25 % of DAU x 200 entries; 200,000,000 hot posts |
-| Follower partition, celebrity with 100M followers | 24,415 rows/bucket at 4,096 buckets | buckets double 1->4096 by follower count (ADR-0005) |
+| Follower partition, celebrity with 100M followers | 24,415 rows/bucket at 4,096 buckets | buckets double 1->4096 by follower count (ADR-0002) |
 
 | Compute / cost (rough, peak-provisioned, monthly USD) | Units | USD / month |
 |---|---:|---:|
@@ -65,7 +65,7 @@ Inputs marked *(doc)* come from the case study; the rest are explicit assumption
 | Feed table (TTL 30 d, RF 3) | 173 TB | 90 B/row incl. overhead |
 | Write amplification avoided by hybrid | 702.9x of regular fan-out | 173,611,111 rows/s not written |
 | Redis (precomputed feeds + hot post metadata, x2 replicas) | 3.68 TB | 25 % of DAU x 200 entries; 200,000,000 hot posts |
-| Follower partition, celebrity with 100M followers | 24,415 rows/bucket at 4,096 buckets | buckets double 1->4096 by follower count (ADR-0005) |
+| Follower partition, celebrity with 100M followers | 24,415 rows/bucket at 4,096 buckets | buckets double 1->4096 by follower count (ADR-0002) |
 
 | Compute / cost (rough, peak-provisioned, monthly USD) | Units | USD / month |
 |---|---:|---:|
@@ -102,7 +102,7 @@ Inputs marked *(doc)* come from the case study; the rest are explicit assumption
 | Feed table (TTL 30 d, RF 3) | 173 TB | 90 B/row incl. overhead |
 | Write amplification avoided by hybrid | 702.9x of regular fan-out | 173,611,111 rows/s not written |
 | Redis (precomputed feeds + hot post metadata, x2 replicas) | 3.68 TB | 25 % of DAU x 200 entries; 200,000,000 hot posts |
-| Follower partition, celebrity with 100M followers | 24,415 rows/bucket at 4,096 buckets | buckets double 1->4096 by follower count (ADR-0005) |
+| Follower partition, celebrity with 100M followers | 24,415 rows/bucket at 4,096 buckets | buckets double 1->4096 by follower count (ADR-0002) |
 
 | Compute / cost (rough, peak-provisioned, monthly USD) | Units | USD / month |
 |---|---:|---:|
@@ -139,7 +139,7 @@ Inputs marked *(doc)* come from the case study; the rest are explicit assumption
 | Feed table (TTL 30 d, RF 3) | 173 TB | 90 B/row incl. overhead |
 | Write amplification avoided by hybrid | 702.9x of regular fan-out | 173,611,111 rows/s not written |
 | Redis (precomputed feeds + hot post metadata, x2 replicas) | 3.68 TB | 25 % of DAU x 200 entries; 200,000,000 hot posts |
-| Follower partition, celebrity with 100M followers | 24,415 rows/bucket at 4,096 buckets | buckets double 1->4096 by follower count (ADR-0005) |
+| Follower partition, celebrity with 100M followers | 24,415 rows/bucket at 4,096 buckets | buckets double 1->4096 by follower count (ADR-0002) |
 
 | Compute / cost (rough, peak-provisioned, monthly USD) | Units | USD / month |
 |---|---:|---:|

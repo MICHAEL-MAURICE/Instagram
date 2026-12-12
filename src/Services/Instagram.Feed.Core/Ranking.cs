@@ -34,7 +34,7 @@ public sealed class ChronologicalRanking : IRankingAlgorithm
 
 /// <summary>
 /// Transparent linear model: score = w_r * 2^(-age/halfLife) + w_a * affinity + w_p * log1p(engagement)/10 + w_k * kindPref.
-/// Hand-tuned weights, not a trained model (see docs/architecture/ranking.md).
+/// Hand-tuned weights, not a trained model (see docs/architecture/FEED.md).
 /// </summary>
 public sealed class WeightedRanking(WeightedRankingOptions options) : IRankingAlgorithm
 {

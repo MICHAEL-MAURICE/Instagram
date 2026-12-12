@@ -101,7 +101,7 @@ static void Section(string name, A a, StringBuilder md)
     md.AppendLine($"| Feed table (TTL {a["feedTtlDays"]} d, RF {a["cassandraRF"]}) | {F(feedStorage / TB, 0)} TB | {a["feedRowBytes"]} B/row incl. overhead |");
     md.AppendLine($"| Write amplification avoided by hybrid | {F(celebRowsIfPushed / Math.Max(regularRows, 1), 1)}x of regular fan-out | {F(celebRowsIfPushed / Day, 0)} rows/s not written |");
     md.AppendLine($"| Redis (precomputed feeds + hot post metadata, x2 replicas) | {F(redisBytes / TB, 2)} TB | {P(a["redisFeedActiveShare"])} of DAU x {a["redisFeedEntries"]} entries; {a["hotPostCount"]:N0} hot posts |");
-    md.AppendLine($"| Follower partition, celebrity with 100M followers | {Math.Ceiling(1e8 / 4096):N0} rows/bucket at 4,096 buckets | buckets double 1->4096 by follower count (ADR-0005) |");
+    md.AppendLine($"| Follower partition, celebrity with 100M followers | {Math.Ceiling(1e8 / 4096):N0} rows/bucket at 4,096 buckets | buckets double 1->4096 by follower count (ADR-0002) |");
     md.AppendLine();
     md.AppendLine("| Compute / cost (rough, peak-provisioned, monthly USD) | Units | USD / month |");
     md.AppendLine("|---|---:|---:|");

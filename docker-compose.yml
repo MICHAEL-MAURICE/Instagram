@@ -198,6 +198,8 @@ services:
       Ranking__Address: http://ranking-grpc:8081
       Feed__Strategy: ${FEED_STRATEGY:-Hybrid}
       Feed__Visibility: ${FEED_VISIBILITY:-Strict}
+      Feed__MaxConcurrentRequests: ${FEED_MAX_CONCURRENT:-128}
+      Feed__MaxQueuedRequests: ${FEED_MAX_QUEUED:-64}
     depends_on: { social-api: { condition: service_healthy }, ranking-grpc: { condition: service_started } }
     healthcheck: *dotnet-health
 
