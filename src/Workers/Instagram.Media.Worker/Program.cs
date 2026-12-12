@@ -50,6 +50,8 @@ await using (var scope = app.Services.CreateAsyncScope())
     var storage = scope.ServiceProvider.GetRequiredService<IObjectStorage>();
     var so = scope.ServiceProvider.GetRequiredService<IOptions<StorageOptions>>().Value;
     await RetryStartup.RunAsync(() => storage.EnsureBucketAsync(so.MediaBucket), app.Logger, "media bucket");
+    if (so.AnonymousCdnOriginRead)
+        await RetryStartup.RunAsync(() => storage.AllowAnonymousReadAsync(so.MediaBucket), app.Logger, "media bucket CDN read policy");
     Directory.CreateDirectory(app.Services.GetRequiredService<IOptions<MediaWorkerOptions>>().Value.WorkDirectory);
 }
 app.Run();

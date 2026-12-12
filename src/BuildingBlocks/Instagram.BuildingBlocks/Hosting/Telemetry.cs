@@ -29,6 +29,9 @@ public static class Telemetry
     public static readonly Counter<long> CacheErrors = Meter.CreateCounter<long>("ig_cache_errors_total");
     public static readonly Counter<long> CacheCoalesced = Meter.CreateCounter<long>("ig_cache_coalesced_total");
 
+    // Edge
+    public static readonly Counter<long> RateLimited = Meter.CreateCounter<long>("ig_rate_limited_total");
+
     // Outbox
     public static readonly Counter<long> OutboxDispatched = Meter.CreateCounter<long>("ig_outbox_dispatched_total");
     public static readonly Counter<long> OutboxFailures = Meter.CreateCounter<long>("ig_outbox_failures_total");
