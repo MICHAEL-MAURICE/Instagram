@@ -38,10 +38,15 @@ public sealed class RankingClient(Ranker.RankerClient client, IOptions<FeedOptio
         {
             var reason = ex.StatusCode == StatusCode.DeadlineExceeded ? "timeout" : "error:" + ex.StatusCode;
             Fallbacks.Add(1, new KeyValuePair<string, object?>("reason", reason));
-            if (Interlocked.Increment(ref _failures) >= 5)
+            // Consecutive-failure breaker. The threshold is deliberately above the number of requests that can
+            // time out together in one burst (observed: 9 concurrent cold-start timeouts tripped a threshold of 5
+            // and forced 10 s of chronological feeds). Short open window = quick half-open probe.
+            if (Interlocked.Increment(ref _failures) >= options.Value.RankingCircuitFailures)
             {
-                Interlocked.Exchange(ref _openUntil, DateTime.UtcNow.AddSeconds(10).Ticks);
-                logger.LogWarning("Ranking circuit opened for 10s after repeated failures ({Reason})", reason);
+                Interlocked.Exchange(ref _failures, 0);
+                Interlocked.Exchange(ref _openUntil, DateTime.UtcNow.AddSeconds(options.Value.RankingCircuitOpenSeconds).Ticks);
+                logger.LogWarning("Ranking circuit opened for {Seconds}s after {Failures} consecutive failures ({Reason})",
+                    options.Value.RankingCircuitOpenSeconds, options.Value.RankingCircuitFailures, reason);
             }
             return (null, reason);
         }
@@ -58,9 +63,12 @@ public sealed class RankingWarmup(Ranker.RankerClient client, ILogger<RankingWar
         {
             try
             {
+                // Realistic-size, concurrent requests: JIT both sides of the call path and open several HTTP/2 streams.
                 var req = new RankRequest { ViewerId = Guid.Empty.ToString(), Algorithm = "weighted" };
-                req.Candidates.Add(new RankCandidate { PostId = Guid.NewGuid().ToString(), AuthorId = Guid.NewGuid().ToString(), CreatedUnixMs = 0, MediaKind = "Image" });
-                await client.RankAsync(req, deadline: DateTime.UtcNow.AddSeconds(5), cancellationToken: stoppingToken);
+                for (var i = 0; i < 60; i++)
+                    req.Candidates.Add(new RankCandidate { PostId = Guid.NewGuid().ToString(), AuthorId = Guid.NewGuid().ToString(), CreatedUnixMs = i, MediaKind = "Image" });
+                for (var round = 0; round < 5; round++)
+                    await Task.WhenAll(Enumerable.Range(0, 16).Select(_ => client.RankAsync(req, deadline: DateTime.UtcNow.AddSeconds(5), cancellationToken: stoppingToken).ResponseAsync));
                 logger.LogInformation("Ranking channel warmed up (attempt {Attempt})", attempt);
                 return;
             }

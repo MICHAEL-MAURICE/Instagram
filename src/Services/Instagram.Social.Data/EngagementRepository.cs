@@ -16,7 +16,12 @@ public sealed class EngagementRepository(CassandraSessionProvider db, CassandraO
         var bucket = Buckets.Hash(userId, Buckets.LikeBuckets);
         var rs = await db.ExecuteAsync("likes.insert", "INSERT INTO likes_by_post (post_id, bucket, user_id, liked_at) VALUES (?,?,?,?) IF NOT EXISTS",
             ConsistencyLevel.LocalQuorum, false, postId, bucket, userId, DateTimeOffset.UtcNow);
-        if (!rs.First().GetValue<bool>("[applied]")) return false;
+        var applied = rs.First().GetValue<bool>("[applied]");
+        // Reverse index (idempotent upsert). Also re-applied when the LWT did not apply, so a client retry
+        // after a failure between the two writes heals the index.
+        await db.ExecuteAsync("likes.by_user.insert", "INSERT INTO likes_by_user (user_id, post_bucket, post_id, liked_at) VALUES (?,?,?,?)",
+            ConsistencyLevel.LocalQuorum, true, userId, Buckets.Time(postId, Buckets.PostsByAuthorDays), postId, DateTimeOffset.UtcNow);
+        if (!applied) return false;
         await CounterOrRepairAsync(postId, "likes", +1);
         await outbox.ExecuteAtomicAsync("likes.event", [], new PostLiked(postId, postAuthor, userId, DateTimeOffset.UtcNow));
         return true;
@@ -27,21 +32,35 @@ public sealed class EngagementRepository(CassandraSessionProvider db, CassandraO
         var bucket = Buckets.Hash(userId, Buckets.LikeBuckets);
         var rs = await db.ExecuteAsync("likes.delete", "DELETE FROM likes_by_post WHERE post_id=? AND bucket=? AND user_id=? IF EXISTS",
             ConsistencyLevel.LocalQuorum, false, postId, bucket, userId);
-        if (!rs.First().GetValue<bool>("[applied]")) return false;
+        var applied = rs.First().GetValue<bool>("[applied]");
+        await db.ExecuteAsync("likes.by_user.delete", "DELETE FROM likes_by_user WHERE user_id=? AND post_bucket=? AND post_id=?",
+            ConsistencyLevel.LocalQuorum, true, userId, Buckets.Time(postId, Buckets.PostsByAuthorDays), postId);
+        if (!applied) return false;
         await CounterOrRepairAsync(postId, "likes", -1);
         await outbox.ExecuteAtomicAsync("likes.event", [], new PostUnliked(postId, postAuthor, userId, DateTimeOffset.UtcNow));
         return true;
     }
 
+    /// <summary>Which of these posts the user liked: one IN query per 30-day post bucket (usually 1-2) on likes_by_user,
+    /// instead of one point read per post on likes_by_post.</summary>
     public async Task<IReadOnlySet<Guid>> LikedByAsync(Guid userId, IEnumerable<Guid> postIds)
     {
-        var bucket = Buckets.Hash(userId, Buckets.LikeBuckets);
-        var checks = await Task.WhenAll(postIds.Distinct().Select(async p =>
+        var groups = postIds.Distinct().GroupBy(p => Buckets.Time(p, Buckets.PostsByAuthorDays)).ToList();
+        var results = await Task.WhenAll(groups.Select(async g =>
         {
-            var rs = await db.ExecuteAsync("likes.get", "SELECT user_id FROM likes_by_post WHERE post_id=? AND bucket=? AND user_id=?", ConsistencyLevel.LocalOne, true, p, bucket, userId);
-            return (p, rs.Any());
+            var rs = await db.ExecuteAsync("likes.by_user.page", "SELECT post_id FROM likes_by_user WHERE user_id=? AND post_bucket=? AND post_id IN ?",
+                ConsistencyLevel.LocalOne, true, userId, g.Key, g.ToList());
+            return rs.Select(r => r.GetValue<Guid>("post_id")).ToList();
         }));
-        return checks.Where(c => c.Item2).Select(c => c.p).ToHashSet();
+        return results.SelectMany(x => x).ToHashSet();
+    }
+
+    /// <summary>Point read on the source-of-truth table (used where a single answer must be authoritative).</summary>
+    public async Task<bool> HasLikedAsync(Guid userId, Guid postId)
+    {
+        var rs = await db.ExecuteAsync("likes.get", "SELECT user_id FROM likes_by_post WHERE post_id=? AND bucket=? AND user_id=?", ConsistencyLevel.LocalQuorum, true,
+            postId, Buckets.Hash(userId, Buckets.LikeBuckets), userId);
+        return rs.Any();
     }
 
     public async Task<IReadOnlyDictionary<Guid, (long Likes, long Comments)>> GetCountsAsync(IEnumerable<Guid> postIds)

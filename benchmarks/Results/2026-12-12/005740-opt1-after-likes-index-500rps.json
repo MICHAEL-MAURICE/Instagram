@@ -1,0 +1,693 @@
+{
+  "label": "opt1-after-likes-index-500rps",
+  "environment": {
+    "timestampUtc": "2026-12-12T00:57:40.5196495+00:00",
+    "host": "single VM (all services, datastores and the load generator share it)",
+    "logicalCpus": 4,
+    "cpuModel": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+    "memory": "16473220 kB",
+    "os": "Ubuntu 24.04.5 LTS",
+    "dotnet": ".NET 10.0.16",
+    "docker": "29.9.3",
+    "gitCommit": "fbb198c",
+    "serverGc": true,
+    "composeImages": [
+      {
+        "ID": "sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10",
+        "ContainerName": "instagram-cdn-1",
+        "Repository": "nginx",
+        "Tag": "1.27-alpine",
+        "Platform": "linux/amd64",
+        "Size": 73574743,
+        "Created": "2025-04-16T14:50:31Z",
+        "LastTagTime": "2026-12-11T23:17:37.754041867Z"
+      },
+      {
+        "ID": "sha256:69bacad2d537e24ac7f3e54cf875c3f0c2e8a985a40db3f63d27ab777748cd67",
+        "ContainerName": "instagram-postgres-1",
+        "Repository": "postgres",
+        "Tag": "17-alpine",
+        "Platform": "linux/amd64",
+        "Size": 438696645,
+        "Created": "2026-12-08T01:21:51.579206933Z",
+        "LastTagTime": "2026-12-11T23:17:33.606395142Z"
+      },
+      {
+        "ID": "sha256:fb5ef19948382cde225dd12d55b9b19e9465ef2a929be3648598e1381ea2e9da",
+        "ContainerName": "instagram-maintenance-worker-1",
+        "Repository": "instagram/maintenance-worker",
+        "Tag": "dev",
+        "Platform": "linux/amd64",
+        "Size": 374891325,
+        "Created": "2026-12-12T00:26:58.122888257Z",
+        "LastTagTime": "2026-12-12T00:26:58.903236257Z"
+      },
+      {
+        "ID": "sha256:c7bea50382aeeff12856d8e0c03992bfb877856c9926e83882000e20e5ba8a19",
+        "ContainerName": "instagram-feed-api-1",
+        "Repository": "instagram/feed-api",
+        "Tag": "dev",
+        "Platform": "linux/amd64",
+        "Size": 375042330,
+        "Created": "2026-12-12T00:56:34.269554253Z",
+        "LastTagTime": "2026-12-12T00:56:35.102863425Z"
+      },
+      {
+        "ID": "sha256:c4eba96a29808221589fd10fc994d6ac1d7cefdb7575324ff4cea165b27e2b69",
+        "ContainerName": "instagram-media-worker-1",
+        "Repository": "instagram/media-worker",
+        "Tag": "dev",
+        "Platform": "linux/amd64",
+        "Size": 1565875189,
+        "Created": "2026-12-12T00:26:32.827346678Z",
+        "LastTagTime": "2026-12-12T00:26:50.170341801Z"
+      },
+      {
+        "ID": "sha256:7b3838c072128cd7900bfaec7b1fa84b8e150b2b5df718ab37f147298b11a921",
+        "ContainerName": "instagram-social-api-1",
+        "Repository": "instagram/social-api",
+        "Tag": "dev",
+        "Platform": "linux/amd64",
+        "Size": 373622303,
+        "Created": "2026-12-12T00:56:29.169044142Z",
+        "LastTagTime": "2026-12-12T00:56:30.027745499Z"
+      },
+      {
+        "ID": "sha256:e9c134e8b52728c318298028ece105cee663df795de370155869843fcdd04a1a",
+        "ContainerName": "instagram-rabbitmq-1",
+        "Repository": "rabbitmq",
+        "Tag": "4-management-alpine",
+        "Platform": "linux/amd64",
+        "Size": 290525781,
+        "Created": "2026-12-09T21:35:13.225424229Z",
+        "LastTagTime": "2026-12-11T23:17:42.203674072Z"
+      },
+      {
+        "ID": "sha256:0529c64ff0499cebc4d1cfdbcb95caaf5f9694f83c7f183a3fe24c6330839cb0",
+        "ContainerName": "instagram-fanout-worker-1",
+        "Repository": "instagram/fanout-worker",
+        "Tag": "dev",
+        "Platform": "linux/amd64",
+        "Size": 373523823,
+        "Created": "2026-12-12T00:26:25.775979979Z",
+        "LastTagTime": "2026-12-12T00:26:26.515850012Z"
+      },
+      {
+        "ID": "sha256:5d56912239b90c416e27e3a8efcb57ebfd623d9d1d269b94cc113ecb26abfd17",
+        "ContainerName": "instagram-upload-api-1",
+        "Repository": "instagram/upload-api",
+        "Tag": "dev",
+        "Platform": "linux/amd64",
+        "Size": 372672869,
+        "Created": "2026-12-12T00:26:02.077377199Z",
+        "LastTagTime": "2026-12-12T00:26:02.780279142Z"
+      },
+      {
+        "ID": "sha256:69bd3c4d8d79b74723bfd68c9fbd9085155d4d4b44a5a136d87502f3075cc68c",
+        "ContainerName": "instagram-objectstore-1",
+        "Repository": "rustfs/rustfs",
+        "Tag": "latest",
+        "Platform": "linux/amd64",
+        "Size": 500963312,
+        "Created": "2026-11-26T11:58:41.540625681Z",
+        "LastTagTime": "2026-12-11T23:57:18.030937685Z"
+      },
+      {
+        "ID": "sha256:2f273c245a9252da83fae68a926036c4ed7988c69a847c7b6e73e8f802eada31",
+        "ContainerName": "instagram-cassandra-1",
+        "Repository": "cassandra",
+        "Tag": "5.0",
+        "Platform": "linux/amd64",
+        "Size": 538564708,
+        "Created": "2026-12-02T05:28:52.707357861Z",
+        "LastTagTime": "2026-12-11T23:17:42.714149354Z"
+      },
+      {
+        "ID": "sha256:61f5919b9aae0d8fa40fef924bf64d84d6257fc1c15d345646919257967946f5",
+        "ContainerName": "instagram-ranking-grpc-1",
+        "Repository": "instagram/ranking-grpc",
+        "Tag": "dev",
+        "Platform": "linux/amd64",
+        "Size": 375266976,
+        "Created": "2026-12-12T00:26:17.092692263Z",
+        "LastTagTime": "2026-12-12T00:26:17.847082135Z"
+      },
+      {
+        "ID": "sha256:5f0351d5ab64a4ce9ab0a1a7e6a5483551cfaf794095c13ab57cf84450b9a7bd",
+        "ContainerName": "instagram-gateway-1",
+        "Repository": "instagram/gateway",
+        "Tag": "dev",
+        "Platform": "linux/amd64",
+        "Size": 370081240,
+        "Created": "2026-12-12T00:25:53.676372661Z",
+        "LastTagTime": "2026-12-12T00:25:54.34416435Z"
+      },
+      {
+        "ID": "sha256:776c1536c88671c631fd0f8308fd7feaa5d069804777ad7338c7863aa92b9f90",
+        "ContainerName": "instagram-notifications-api-1",
+        "Repository": "instagram/notifications-api",
+        "Tag": "dev",
+        "Platform": "linux/amd64",
+        "Size": 374347954,
+        "Created": "2026-12-12T00:26:21.622055764Z",
+        "LastTagTime": "2026-12-12T00:26:22.418347869Z"
+      },
+      {
+        "ID": "sha256:9fe2db0ac511a5ea94cff7d9ce664fe925b88adf39b7cdde26220dcebf25e683",
+        "ContainerName": "instagram-identity-api-1",
+        "Repository": "instagram/identity-api",
+        "Tag": "dev",
+        "Platform": "linux/amd64",
+        "Size": 372812212,
+        "Created": "2026-12-12T00:25:57.850858655Z",
+        "LastTagTime": "2026-12-12T00:25:58.564012264Z"
+      },
+      {
+        "ID": "sha256:e95eadca1600eac4a0de42346a618dc80ccc9582e88c06c43ba4fb2885a0e897",
+        "ContainerName": "instagram-web-1",
+        "Repository": "instagram/web",
+        "Tag": "dev",
+        "Platform": "linux/amd64",
+        "Size": 95451800,
+        "Created": "2026-12-12T00:27:12.62396314Z",
+        "LastTagTime": "2026-12-12T00:27:13.139624551Z"
+      },
+      {
+        "ID": "sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe",
+        "ContainerName": "instagram-redis-1",
+        "Repository": "redis",
+        "Tag": "7-alpine",
+        "Platform": "linux/amd64",
+        "Size": 57976413,
+        "Created": "2026-11-09T20:09:32.419853068Z",
+        "LastTagTime": "2026-12-11T23:14:25.424684569Z"
+      }
+    ]
+  },
+  "payload": {
+    "command": "run --scenario feed --rate 500 --duration 30 --warmup 15 --label opt1-after-likes-index-500rps",
+    "target": "http://localhost:8080",
+    "seed": {
+      "runId": "lt12120048",
+      "users": 10000,
+      "physicalEdges": 497933,
+      "phantomEdges": 125482,
+      "logicalUsers": 135482,
+      "posts": 20024,
+      "pushRows": 1192010,
+      "celebrities": [
+        {
+          "id": "01a267b8-fb19-700b-b306-452cf9b9ea23",
+          "followers": 50000
+        },
+        {
+          "id": "01a267b8-fb19-7bd6-b788-b79cce4b5c31",
+          "followers": 50000
+        },
+        {
+          "id": "01a267b8-fb19-71cd-9b3b-00ac5f6ef068",
+          "followers": 50000
+        }
+      ],
+      "options": {
+        "users": 10000,
+        "zipfS": 1.1,
+        "meanFollows": 50,
+        "celebrities": 3,
+        "celebrityFollowers": 50000,
+        "markCelebrities": true,
+        "postsPerUser": 2,
+        "celebrityPosts": 10,
+        "pushCelebrityRows": true,
+        "mediaId": null,
+        "parallelism": 128,
+        "seed": 42,
+        "prefix": "lt"
+      }
+    },
+    "result": {
+      "scenario": "feed",
+      "label": "opt1-after-likes-index-500rps",
+      "phases": [
+        {
+          "rate": 500,
+          "duration": "00:00:30",
+          "label": "steady"
+        }
+      ],
+      "durationSeconds": 30,
+      "offered": 15000,
+      "completed": 15000,
+      "ok": 15000,
+      "errors": 0,
+      "droppedByGenerator": 0,
+      "targetRps": 500,
+      "achievedRps": 500,
+      "okRps": 500,
+      "errorRate": 0,
+      "latency": {
+        "p50": 15.06,
+        "p90": 46.14,
+        "p95": 62.88,
+        "p99": 144.77,
+        "p999": 258.94,
+        "max": 291.58,
+        "mean": 23.257402933333335,
+        "count": 15000
+      },
+      "serviceTime": {
+        "p50": 15.01,
+        "p90": 46.34,
+        "p95": 62.66,
+        "p99": 145.28,
+        "p999": 260.35,
+        "max": 292.35,
+        "mean": 23.317009600000002,
+        "count": 15000
+      },
+      "statusCodes": {
+        "200": 15000
+      },
+      "perOperation": {
+        "feed": {
+          "p50": 15.06,
+          "p90": 46.14,
+          "p95": 62.88,
+          "p99": 144.77,
+          "p999": 258.94,
+          "max": 291.58,
+          "mean": 23.257402933333335,
+          "count": 15000
+        }
+      },
+      "timeline": [
+        {
+          "t": 0,
+          "phase": "steady",
+          "targetRate": 500,
+          "ok": 500,
+          "errors": 0,
+          "p50": 57.6,
+          "p99": 284.67
+        },
+        {
+          "t": 1,
+          "phase": "steady",
+          "targetRate": 500,
+          "ok": 500,
+          "errors": 0,
+          "p50": 37.38,
+          "p99": 88.06
+        },
+        {
+          "t": 2,
+          "phase": "steady",
+          "targetRate": 500,
+          "ok": 500,
+          "errors": 0,
+          "p50": 29.57,
+          "p99": 92.16
+        },
+        {
+          "t": 3,
+          "phase": "steady",
+          "targetRate": 500,
+          "ok": 500,
+          "errors": 0,
+          "p50": 21.38,
+          "p99": 58.37
+        },
+        {
+          "t": 4,
+          "phase": "steady",
+          "targetRate": 500,
+          "ok": 500,
+          "errors": 0,
+          "p50": 30.21,
+          "p99": 80.9
+        },
+        {
+          "t": 5,
+          "phase": "steady",
+          "targetRate": 500,
+          "ok": 500,
+          "errors": 0,
+          "p50": 15.3,
+          "p99": 110.59
+        },
+        {
+          "t": 6,
+          "phase": "steady",
+          "targetRate": 500,
+          "ok": 500,
+          "errors": 0,
+          "p50": 14.27,
+          "p99": 43.52
+        },
+        {
+          "t": 7,
+          "phase": "steady",
+          "targetRate": 500,
+          "ok": 500,
+          "errors": 0,
+          "p50": 17.79,
+          "p99": 160.77
+        },
+        {
+          "t": 8,
+          "phase": "steady",
+          "targetRate": 500,
+          "ok": 500,
+          "errors": 0,
+          "p50": 17.54,
+          "p99": 67.07
+        },
+        {
+          "t": 9,
+          "phase": "steady",
+          "targetRate": 500,
+          "ok": 500,
+          "errors": 0,
+          "p50": 24.83,
+          "p99": 75.26
+        },
+        {
+          "t": 10,
+          "phase": "steady",
+          "targetRate": 500,
+          "ok": 500,
+          "errors": 0,
+          "p50": 22.02,
+          "p99": 93.18
+        },
+        {
+          "t": 11,
+          "phase": "steady",
+          "targetRate": 500,
+          "ok": 500,
+          "errors": 0,
+          "p50": 10.5,
+          "p99": 30.08
+        },
+        {
+          "t": 12,
+          "phase": "steady",
+          "targetRate": 500,
+          "ok": 500,
+          "errors": 0,
+          "p50": 12.22,
+          "p99": 40.96
+        },
+        {
+          "t": 13,
+          "phase": "steady",
+          "targetRate": 500,
+          "ok": 500,
+          "errors": 0,
+          "p50": 10.05,
+          "p99": 37.38
+        },
+        {
+          "t": 14,
+          "phase": "steady",
+          "targetRate": 500,
+          "ok": 500,
+          "errors": 0,
+          "p50": 10.94,
+          "p99": 61.95
+        },
+        {
+          "t": 15,
+          "phase": "steady",
+          "targetRate": 500,
+          "ok": 500,
+          "errors": 0,
+          "p50": 30.72,
+          "p99": 118.27
+        },
+        {
+          "t": 16,
+          "phase": "steady",
+          "targetRate": 500,
+          "ok": 500,
+          "errors": 0,
+          "p50": 9.54,
+          "p99": 32.26
+        },
+        {
+          "t": 17,
+          "phase": "steady",
+          "targetRate": 500,
+          "ok": 500,
+          "errors": 0,
+          "p50": 9.28,
+          "p99": 40.45
+        },
+        {
+          "t": 18,
+          "phase": "steady",
+          "targetRate": 500,
+          "ok": 500,
+          "errors": 0,
+          "p50": 10.18,
+          "p99": 45.06
+        },
+        {
+          "t": 19,
+          "phase": "steady",
+          "targetRate": 500,
+          "ok": 500,
+          "errors": 0,
+          "p50": 10.43,
+          "p99": 38.91
+        },
+        {
+          "t": 20,
+          "phase": "steady",
+          "targetRate": 500,
+          "ok": 500,
+          "errors": 0,
+          "p50": 19.07,
+          "p99": 82.94
+        },
+        {
+          "t": 21,
+          "phase": "steady",
+          "targetRate": 500,
+          "ok": 500,
+          "errors": 0,
+          "p50": 16.77,
+          "p99": 74.75
+        },
+        {
+          "t": 22,
+          "phase": "steady",
+          "targetRate": 500,
+          "ok": 500,
+          "errors": 0,
+          "p50": 10.11,
+          "p99": 44.8
+        },
+        {
+          "t": 23,
+          "phase": "steady",
+          "targetRate": 500,
+          "ok": 500,
+          "errors": 0,
+          "p50": 10.18,
+          "p99": 53.5
+        },
+        {
+          "t": 24,
+          "phase": "steady",
+          "targetRate": 500,
+          "ok": 500,
+          "errors": 0,
+          "p50": 11.58,
+          "p99": 34.82
+        },
+        {
+          "t": 25,
+          "phase": "steady",
+          "targetRate": 500,
+          "ok": 500,
+          "errors": 0,
+          "p50": 12.93,
+          "p99": 64
+        },
+        {
+          "t": 26,
+          "phase": "steady",
+          "targetRate": 500,
+          "ok": 500,
+          "errors": 0,
+          "p50": 22.4,
+          "p99": 56.58
+        },
+        {
+          "t": 27,
+          "phase": "steady",
+          "targetRate": 500,
+          "ok": 500,
+          "errors": 0,
+          "p50": 8.26,
+          "p99": 27.01
+        },
+        {
+          "t": 28,
+          "phase": "steady",
+          "targetRate": 500,
+          "ok": 500,
+          "errors": 0,
+          "p50": 11.33,
+          "p99": 33.28
+        },
+        {
+          "t": 29,
+          "phase": "steady",
+          "targetRate": 500,
+          "ok": 500,
+          "errors": 0,
+          "p50": 9.92,
+          "p99": 51.46
+        }
+      ],
+      "extra": {
+        "generatorCpuCores": 0.18,
+        "feedDiagnostics": {
+          "sampled": 1923,
+          "cacheHitRatio": 0.6011,
+          "rankingFallbackRatio": 0.0848,
+          "degradedRatio": 0.0848,
+          "avgPushCandidates": 7.5,
+          "avgPullCandidates": 9.6,
+          "avgServerTotalMs": 78.1,
+          "avgCandidateMs": 16.27,
+          "avgCelebrityMergeMs": 1.28,
+          "avgHydrateMs": 19.54,
+          "avgRankMs": 8.29,
+          "strategies": {
+            "Hybrid/chronological": 163,
+            "Hybrid/weighted": 1760
+          }
+        },
+        "containerCpu": [
+          {
+            "container": "feed-api",
+            "meanCpuPct": 134.4,
+            "peakCpuPct": 186.8,
+            "lastMem": "141.7MiB"
+          },
+          {
+            "container": "cassandra",
+            "meanCpuPct": 105.4,
+            "peakCpuPct": 121.8,
+            "lastMem": "2.477GiB"
+          },
+          {
+            "container": "gateway",
+            "meanCpuPct": 30.5,
+            "peakCpuPct": 33.5,
+            "lastMem": "186MiB"
+          },
+          {
+            "container": "ranking-grpc",
+            "meanCpuPct": 23.9,
+            "peakCpuPct": 28.8,
+            "lastMem": "105MiB"
+          },
+          {
+            "container": "redis",
+            "meanCpuPct": 8.6,
+            "peakCpuPct": 11,
+            "lastMem": "131MiB"
+          },
+          {
+            "container": "rabbitmq",
+            "meanCpuPct": 8.1,
+            "peakCpuPct": 30.7,
+            "lastMem": "137.8MiB"
+          },
+          {
+            "container": "social-api",
+            "meanCpuPct": 7.1,
+            "peakCpuPct": 13.1,
+            "lastMem": "89.51MiB"
+          },
+          {
+            "container": "upload-api",
+            "meanCpuPct": 1.6,
+            "peakCpuPct": 4.4,
+            "lastMem": "132.9MiB"
+          },
+          {
+            "container": "media-worker",
+            "meanCpuPct": 1.2,
+            "peakCpuPct": 3.6,
+            "lastMem": "88.94MiB"
+          },
+          {
+            "container": "identity-api",
+            "meanCpuPct": 1.1,
+            "peakCpuPct": 3.2,
+            "lastMem": "123.1MiB"
+          },
+          {
+            "container": "fanout-worker",
+            "meanCpuPct": 0.8,
+            "peakCpuPct": 1.9,
+            "lastMem": "94.38MiB"
+          },
+          {
+            "container": "notifications-api",
+            "meanCpuPct": 0.5,
+            "peakCpuPct": 0.6,
+            "lastMem": "89.84MiB"
+          },
+          {
+            "container": "maintenance-worker",
+            "meanCpuPct": 0.4,
+            "peakCpuPct": 0.4,
+            "lastMem": "97.71MiB"
+          },
+          {
+            "container": "postgres",
+            "meanCpuPct": 0.4,
+            "peakCpuPct": 0.7,
+            "lastMem": "55.77MiB"
+          },
+          {
+            "container": "objectstore",
+            "meanCpuPct": 0.1,
+            "peakCpuPct": 0.2,
+            "lastMem": "35.74MiB"
+          },
+          {
+            "container": "web",
+            "meanCpuPct": 0,
+            "peakCpuPct": 0,
+            "lastMem": "4.27MiB"
+          },
+          {
+            "container": "cdn",
+            "meanCpuPct": 0,
+            "peakCpuPct": 0,
+            "lastMem": "7.184MiB"
+          }
+        ],
+        "feedConfig": {
+          "strategy": "Hybrid",
+          "visibility": "Strict",
+          "rankingEnabled": true,
+          "rankingCircuitOpen": false,
+          "redisCircuit": "closed",
+          "celebrityCount": 3,
+          "celebrityDirectoryRefreshed": "2026-12-12T00:57:33.0080446\u002B00:00"
+        },
+        "cold": false,
+        "queues": {},
+        "fanoutRowsWrittenDuringRun": 0
+      }
+    }
+  }
+}

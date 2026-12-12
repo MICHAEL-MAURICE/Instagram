@@ -1,4 +1,7 @@
 <Solution>
+  <Folder Name="/benchmarks/">
+    <Project Path="benchmarks/Instagram.LoadGenerator/Instagram.LoadGenerator.csproj" />
+  </Folder>
   <Folder Name="/src/" />
   <Folder Name="/src/BuildingBlocks/">
     <Project Path="src/BuildingBlocks/Instagram.BuildingBlocks.Cassandra/Instagram.BuildingBlocks.Cassandra.csproj" />
