@@ -47,3 +47,27 @@ public sealed class RankingClient(Ranker.RankerClient client, IOptions<FeedOptio
         }
     }
 }
+
+/// <summary>Opens the HTTP/2 channel and JITs the ranking path at startup so the first user request
+/// does not hit the 150 ms deadline on a cold connection (observed in the smoke test).</summary>
+public sealed class RankingWarmup(Ranker.RankerClient client, ILogger<RankingWarmup> logger) : BackgroundService
+{
+    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+    {
+        for (var attempt = 1; attempt <= 30 && !stoppingToken.IsCancellationRequested; attempt++)
+        {
+            try
+            {
+                var req = new RankRequest { ViewerId = Guid.Empty.ToString(), Algorithm = "weighted" };
+                req.Candidates.Add(new RankCandidate { PostId = Guid.NewGuid().ToString(), AuthorId = Guid.NewGuid().ToString(), CreatedUnixMs = 0, MediaKind = "Image" });
+                await client.RankAsync(req, deadline: DateTime.UtcNow.AddSeconds(5), cancellationToken: stoppingToken);
+                logger.LogInformation("Ranking channel warmed up (attempt {Attempt})", attempt);
+                return;
+            }
+            catch (Exception) when (!stoppingToken.IsCancellationRequested)
+            {
+                await Task.Delay(TimeSpan.FromSeconds(2), stoppingToken);
+            }
+        }
+    }
+}

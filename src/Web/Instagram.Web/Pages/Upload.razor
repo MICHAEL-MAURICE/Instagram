@@ -1,0 +1,128 @@
+@page "/upload"
+@implements IDisposable
+@inject Api Api
+@inject ChunkedUploader Uploader
+@inject Realtime Realtime
+@inject IJSRuntime JS
+@inject NavigationManager Nav
+
+<main>
+    <div class="card"><div class="body stack">
+        <h1>New post</h1>
+        <input type="file" id="file-input" accept="image/jpeg,image/png,image/webp,image/heic,video/mp4,video/quicktime" @onchange="Selected" />
+        @if (_file is not null)
+        {
+            <div class="muted small">@_file.Name · @(_file.Size / 1024.0 / 1024.0 > 1 ? $"{_file.Size / 1024.0 / 1024.0:0.0} MB" : $"{_file.Size / 1024.0:0} KB") · @_file.Type</div>
+            @if (_preview is not null && _file.Type.StartsWith("image")) { <img src="@_preview" style="max-width:100%;max-height:320px" alt="" /> }
+            <textarea rows="3" placeholder="Write a caption…" @bind="_caption" maxlength="2200"></textarea>
+            <label class="row small" style="width:auto"><input type="checkbox" style="width:auto" @bind="_asStory" /> Share as story (24 h) instead of a post</label>
+        }
+        @if (_progress is not null)
+        {
+            var pct = _progress.TotalBytes == 0 ? 0 : 100.0 * _progress.BytesDone / _progress.TotalBytes;
+            <div class="progress"><div style="width:@(pct.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture))%"></div></div>
+            <div class="small muted">
+                @_progress.Phase · chunk @_progress.ChunksDone / @_progress.TotalChunks · @pct.ToString("0")%
+                @if (_progress.Phase == "uploading") { <span> · @(_progress.ThroughputBytesPerSec / 1024 / 1024 >= 0.1 ? $"{_progress.ThroughputBytesPerSec / 1024 / 1024:0.0} MB/s" : $"{_progress.ThroughputBytesPerSec / 1024:0} KB/s") · parallel @_progress.Parallelism</span> }
+                @if (_progress.SessionId is { } sid) { <span> · session @sid.ToString()[..8]</span> }
+            </div>
+            @if (_progress.Error is not null) { <div class="warn small">retrying: @_progress.Error</div> }
+        }
+        @if (_mediaStatus is not null)
+        {
+            <div class="small">Processing: <b class="@(_mediaStatus == "Ready" ? "ok" : _mediaStatus is "Failed" or "Flagged" ? "error" : "")">@_mediaStatus</b> @(_mediaDetail)</div>
+        }
+        @if (_error is not null) { <div class="error">@_error</div> }
+        <div class="row">
+            @if (_running) { <button class="secondary" @onclick="Pause">Pause</button> }
+            else if (_paused) { <button class="primary" @onclick="Start">Resume</button> }
+            else { <button class="primary" disabled="@(_file is null || _done)" @onclick="Start">Upload &amp; share</button> }
+        </div>
+        <div class="muted small">Chunked, resumable upload: 1 MB chunks with SHA-256 each, adaptive parallelism, automatic retry. Closing the tab is safe — choose the same file again to resume.</div>
+    </div></div>
+</main>
+
+@code {
+    private sealed record SelectedFile(string Handle, string Name, long Size, string Type, long LastModified);
+    private SelectedFile? _file;
+    private string? _preview, _error, _mediaStatus, _mediaDetail;
+    private string _caption = "";
+    private bool _asStory, _running, _paused, _done;
+    private UploadProgress? _progress;
+    private Guid? _mediaId;
+    private readonly string _idempotencyKey = Guid.NewGuid().ToString("N");
+
+    protected override void OnInitialized() => Realtime.Received += OnRealtime;
+
+    private async Task Selected()
+    {
+        _error = null; _progress = null; _mediaStatus = null; _done = false; _paused = false;
+        _file = await JS.InvokeAsync<SelectedFile?>("ig.files.register", "file-input");
+        _preview = _file is null ? null : await JS.InvokeAsync<string>("ig.files.previewUrl", _file.Handle);
+    }
+
+    private void Pause() { Uploader.Pause(); }
+
+    private async Task Start()
+    {
+        if (_file is null) return;
+        _running = true; _paused = false; _error = null;
+        try
+        {
+            _mediaId = await Uploader.UploadAsync(_file.Handle, _file.Name, _file.Type, _file.Size, _file.LastModified, p => { _progress = p; InvokeAsync(StateHasChanged); });
+            _running = false;
+            await WaitForProcessingAndPublish();
+        }
+        catch (OperationCanceledException) { _paused = true; }
+        catch (ApiException ex) { _error = ex.Message; }
+        catch (Exception ex) { _error = ex.Message; }
+        finally { _running = false; StateHasChanged(); }
+    }
+
+    private async Task WaitForProcessingAndPublish()
+    {
+        _mediaStatus = "Queued";
+        // Posts can be created immediately: the post stays pending until media is Ready (server-side),
+        // so the user does not have to wait for transcoding. Stories need Ready media.
+        if (!_asStory)
+        {
+            for (var attempt = 0; attempt < 30; attempt++)
+            {
+                try { await Api.CreatePostAsync([_mediaId!.Value], _caption, _idempotencyKey); break; }
+                catch (ApiException ex) when ((int)ex.Status == 409) { await Task.Delay(500); } // media row not registered yet
+            }
+        }
+        for (var i = 0; i < 600; i++)
+        {
+            try
+            {
+                var m = await Api.MediaAsync(_mediaId!.Value);
+                _mediaStatus = m.Status;
+                _mediaDetail = m.Status == "Processing" ? $"{m.Progress}%" : m.FailureReason ?? (m.ModerationState is { } ms && ms != "NotReviewed" ? $"moderation: {ms}" : "");
+                StateHasChanged();
+                if (m.Status is "Ready")
+                {
+                    if (_asStory) await Api.CreateStoryAsync(m.MediaId);
+                    _done = true;
+                    await Task.Delay(800);
+                    Nav.NavigateTo(_asStory ? "" : $"u/{(await Api.ProfileAsync("me")).Username}");
+                    return;
+                }
+                if (m.Status is "Failed" or "Flagged" or "Deleted") return;
+            }
+            catch (ApiException ex) when ((int)ex.Status == 404) { }
+            await Task.Delay(1000);
+        }
+    }
+
+    private void OnRealtime(string kind, JsonElement payload)
+    {
+        if (kind == "media" && _mediaId is { } id && payload.TryGetProperty("mediaId", out var mid) && mid.GetGuid() == id)
+        {
+            _mediaStatus = payload.GetProperty("status").GetString();
+            InvokeAsync(StateHasChanged);
+        }
+    }
+
+    public void Dispose() => Realtime.Received -= OnRealtime;
+}

@@ -33,7 +33,7 @@ public sealed class CassandraSessionProvider(IOptions<CassandraOptions> options,
             if (_session is not null) return _session;
             var o = options.Value;
             var builder = Cluster.Builder()
-                .AddContactPoints(o.ContactPoints)
+                .AddContactPoints(o.ContactPoints.Length > 0 ? o.ContactPoints : ["localhost"])
                 .WithPort(o.Port)
                 .WithLoadBalancingPolicy(new TokenAwarePolicy(new DCAwareRoundRobinPolicy(o.LocalDatacenter)))
                 .WithQueryOptions(new QueryOptions().SetConsistencyLevel(ConsistencyLevel.LocalQuorum).SetDefaultIdempotence(false))

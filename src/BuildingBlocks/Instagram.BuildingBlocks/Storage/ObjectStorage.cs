@@ -35,6 +35,10 @@ public sealed class S3ObjectStorage : IObjectStorage, IDisposable
 {
     private readonly AmazonS3Client _s3;
     private readonly ILogger<S3ObjectStorage> _logger;
+    // Over TLS the body is protected by the transport and payload signing can be skipped (no hashing pass);
+    // over plain HTTP (local object stores) use streaming SigV4 chunk signing, which also works for
+    // non-seekable streams without buffering the body.
+    private readonly bool _tls;
 
     public S3ObjectStorage(IOptions<StorageOptions> options, ILogger<S3ObjectStorage> logger)
         : this(options.Value.ServiceUrl, options.Value.AccessKey, options.Value.SecretKey, options.Value, logger) { }
@@ -53,6 +57,7 @@ public sealed class S3ObjectStorage : IObjectStorage, IDisposable
             RequestChecksumCalculation = RequestChecksumCalculation.WHEN_REQUIRED,
             ResponseChecksumValidation = ResponseChecksumValidation.WHEN_REQUIRED
         };
+        _tls = string.IsNullOrWhiteSpace(serviceUrl) || serviceUrl.StartsWith("https://", StringComparison.OrdinalIgnoreCase);
         if (!string.IsNullOrWhiteSpace(serviceUrl)) cfg.ServiceURL = serviceUrl;
         else cfg.RegionEndpoint = Amazon.RegionEndpoint.GetBySystemName(o.Region);
         _s3 = string.IsNullOrEmpty(accessKey)
@@ -66,7 +71,7 @@ public sealed class S3ObjectStorage : IObjectStorage, IDisposable
         var req = new PutObjectRequest
         {
             BucketName = bucket, Key = key, InputStream = content, ContentType = contentType,
-            AutoCloseStream = false, UseChunkEncoding = false, DisablePayloadSigning = true
+            AutoCloseStream = false, UseChunkEncoding = !_tls, DisablePayloadSigning = _tls
         };
         if (length is not null) req.Headers.ContentLength = length.Value;
         if (cacheControl is not null) req.Headers.CacheControl = cacheControl;
@@ -137,7 +142,7 @@ public sealed class S3ObjectStorage : IObjectStorage, IDisposable
         var resp = await _s3.UploadPartAsync(new UploadPartRequest
         {
             BucketName = bucket, Key = key, UploadId = uploadId, PartNumber = partNumber,
-            InputStream = content, PartSize = length, DisablePayloadSigning = true
+            InputStream = content, PartSize = length, UseChunkEncoding = !_tls, DisablePayloadSigning = _tls
         }, ct);
         Record("upload_part", t, length);
         return resp.ETag;

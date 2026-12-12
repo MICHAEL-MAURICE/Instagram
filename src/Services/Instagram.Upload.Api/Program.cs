@@ -16,7 +16,9 @@ builder.Services.Configure<UploadOptions>(builder.Configuration.GetSection("Uplo
 builder.WebHost.ConfigureKestrel(k => k.Limits.MaxRequestBodySize = builder.Configuration.GetValue("Upload:MaxChunkSize", 16 * 1024 * 1024) + 64 * 1024);
 
 builder.Services.AddDbContext<UploadDb>(o => o.UseNpgsql(builder.Configuration.GetConnectionString("Uploads"),
-    npg => npg.EnableRetryOnFailure(3).MigrationsHistoryTable("__ef_migrations", "uploads")));
+    // No retrying execution strategy: writes use explicit transactions (entity + outbox row), which a
+    // retrying strategy cannot replay safely. Transient failures surface to the caller, who retries idempotently.
+    npg => npg.MigrationsHistoryTable("__ef_migrations", "uploads")));
 builder.Services.AddObjectStorage(builder.Configuration);
 builder.Services.AddRabbitMqMessaging(builder.Configuration);
 builder.Services.AddScoped<UploadService>();

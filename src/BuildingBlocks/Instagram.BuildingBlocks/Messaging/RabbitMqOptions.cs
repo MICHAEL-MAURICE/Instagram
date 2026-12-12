@@ -11,7 +11,10 @@ public sealed class RabbitMqOptions
     public int PublisherChannels { get; set; } = 8;
     public int PublishTimeoutMs { get; set; } = 5000;
     /// <summary>Retry delays (seconds) for consumers. Attempts beyond the list go to the DLQ.</summary>
-    public int[] RetryDelaysSeconds { get; set; } = [1, 5, 30, 120];
+    /// <summary>Retry tiers in seconds. Configure as "1,5,30,120" (a string, because the configuration binder
+    /// appends to array defaults instead of replacing them).</summary>
+    public string RetryDelays { get; set; } = "1,5,30,120";
+    public int[] RetryDelaysSeconds => RetryDelays.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Select(int.Parse).ToArray();
     /// <summary>Quorum queues replicate across RabbitMQ nodes (Raft); classic queues are used for retry tiers.</summary>
     public bool UseQuorumQueues { get; set; } = true;
 }

@@ -1,0 +1,113 @@
+@inject Api Api
+@inject Session Session
+
+<article class="card">
+    <div class="head">
+        <div class="avatar">@Post.AuthorUsername[..1].ToUpperInvariant()</div>
+        <a href="@($"u/{Post.AuthorUsername}")"><b>@Post.AuthorUsername</b></a>
+        <span class="muted small">· @Ago(Post.CreatedAt)</span>
+        @if (Source is not null) { <span class="muted small" title="candidate source / rank score">· @Source @(Score is { } s ? s.ToString("0.00") : "")</span> }
+        @if (Post.AuthorId == Session.Current?.UserId)
+        {
+            <button class="secondary small" style="margin-left:auto;padding:2px 8px" @onclick="Delete">Delete</button>
+        }
+    </div>
+    @foreach (var m in Post.Media)
+    {
+        <div class="media-wrap">
+            @if (m.Kind == MediaKind.Video)
+            {
+                <video class="media" controls preload="metadata" poster="@m.Urls.GetValueOrDefault("poster")" src="@VideoUrl(m)"></video>
+            }
+            else
+            {
+                <img class="media" loading="lazy" src="@ImageUrl(m)" width="@m.Width" height="@m.Height" alt="" />
+            }
+            <select class="quality" style="width:auto" @bind="_quality" title="Delivery quality (variant)">
+                @foreach (var q in Qualities(m)) { <option value="@q">@q</option> }
+            </select>
+        </div>
+    }
+    <div class="body">
+        <div class="actions">
+            <button @onclick="ToggleLike" title="Like">@(_liked ? "♥" : "♡")</button>
+            <button @onclick="ToggleComments" title="Comments">💬</button>
+        </div>
+        <div><b>@_likes.ToString("N0") likes</b></div>
+        @if (!string.IsNullOrWhiteSpace(Post.Caption)) { <div><b>@Post.AuthorUsername</b> @Post.Caption</div> }
+        <a href="" class="muted" @onclick="ToggleComments" @onclick:preventDefault>View comments (@Post.CommentCount)</a>
+        @if (_showComments)
+        {
+            @foreach (var c in _comments) { <div><b>@c.AuthorUsername</b> @c.Body <span class="muted small">@Ago(c.CreatedAt)</span></div> }
+            <div class="row" style="margin-top:6px">
+                <input placeholder="Add a comment…" @bind="_newComment" @onkeydown="@(e => e.Key == "Enter" ? AddComment() : Task.CompletedTask)" />
+                <button class="primary" @onclick="AddComment" disabled="@string.IsNullOrWhiteSpace(_newComment)">Post</button>
+            </div>
+        }
+        @if (_error is not null) { <div class="error small">@_error</div> }
+    </div>
+</article>
+
+@code {
+    [Parameter, EditorRequired] public PostDto Post { get; set; } = default!;
+    [Parameter] public string? Source { get; set; }
+    [Parameter] public double? Score { get; set; }
+    [Parameter] public EventCallback<Guid> OnDeleted { get; set; }
+
+    private bool _liked, _showComments;
+    private long _likes;
+    private string _quality = "auto", _newComment = "";
+    private string? _error;
+    private List<CommentDto> _comments = [];
+
+    protected override void OnParametersSet() { _liked = Post.LikedByViewer; _likes = Post.LikeCount; }
+
+    private static IEnumerable<string> Qualities(MediaRefDto m) =>
+        new[] { "auto" }.Concat(m.Urls.Keys.Where(k => k is not ("poster" or "thumb" or "thumb-jpg" or "hls")).OrderBy(k => k));
+
+    private string ImageUrl(MediaRefDto m)
+    {
+        if (_quality != "auto" && m.Urls.TryGetValue(_quality, out var picked)) return picked;
+        // Responsive default: a 640-px-wide column needs the 1080 variant on 2x displays, 720 otherwise.
+        return m.Urls.GetValueOrDefault("w1080") ?? m.Urls.GetValueOrDefault("w720") ?? m.Urls.Values.First();
+    }
+
+    private string? VideoUrl(MediaRefDto m) =>
+        _quality != "auto" && m.Urls.TryGetValue(_quality, out var picked) ? picked
+        : m.Urls.GetValueOrDefault("720p") ?? m.Urls.GetValueOrDefault("480p") ?? m.Urls.GetValueOrDefault("360p");
+
+    private async Task ToggleLike()
+    {
+        var was = _liked;
+        _liked = !was; _likes += was ? -1 : 1; // optimistic
+        try { if (was) await Api.UnlikeAsync(Post.PostId); else await Api.LikeAsync(Post.PostId); _error = null; }
+        catch (ApiException ex) { _liked = was; _likes += was ? 1 : -1; _error = ex.Message; }
+    }
+
+    private async Task ToggleComments()
+    {
+        _showComments = !_showComments;
+        if (_showComments)
+            try { _comments = (await Api.CommentsAsync(Post.PostId)).Items.OrderBy(c => c.CreatedAt).ToList(); }
+            catch (ApiException ex) { _error = ex.Message; }
+    }
+
+    private async Task AddComment()
+    {
+        if (string.IsNullOrWhiteSpace(_newComment)) return;
+        try { _comments.Add(await Api.CommentAsync(Post.PostId, _newComment.Trim())); _newComment = ""; _error = null; }
+        catch (ApiException ex) { _error = ex.Message; }
+    }
+
+    private async Task Delete()
+    {
+        try { await Api.DeletePostAsync(Post.PostId); await OnDeleted.InvokeAsync(Post.PostId); }
+        catch (ApiException ex) { _error = ex.Message; }
+    }
+
+    public static string Ago(DateTimeOffset t)
+    {
+        var d = DateTimeOffset.UtcNow - t;
+        return d.TotalMinutes < 1 ? "now" : d.TotalHours < 1 ? $"{(int)d.TotalMinutes}m" : d.TotalDays < 1 ? $"{(int)d.TotalHours}h" : $"{(int)d.TotalDays}d";
+    }
+}

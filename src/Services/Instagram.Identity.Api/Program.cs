@@ -13,7 +13,9 @@ var builder = WebApplication.CreateBuilder(args);
 builder.AddServiceDefaults("identity-api");
 
 builder.Services.AddDbContext<IdentityDb>(o => o.UseNpgsql(builder.Configuration.GetConnectionString("Identity"),
-    npg => npg.EnableRetryOnFailure(3).MigrationsHistoryTable("__ef_migrations", "identity")));
+    // No retrying execution strategy: writes use explicit transactions (entity + outbox row), which a
+    // retrying strategy cannot replay safely. Transient failures surface to the caller, who retries idempotently.
+    npg => npg.MigrationsHistoryTable("__ef_migrations", "identity")));
 builder.Services.AddIdentityCore<AppUser>(o =>
     {
         o.Password.RequiredLength = 8;

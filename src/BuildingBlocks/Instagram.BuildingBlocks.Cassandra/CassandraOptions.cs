@@ -2,7 +2,8 @@ namespace Instagram.BuildingBlocks.Cassandra;
 
 public sealed class CassandraOptions
 {
-    public string[] ContactPoints { get; set; } = ["localhost"];
+    /// <summary>Empty = localhost. (No array default: the configuration binder appends to non-empty defaults.)</summary>
+    public string[] ContactPoints { get; set; } = [];
     public int Port { get; set; } = 9042;
     public string LocalDatacenter { get; set; } = "datacenter1";
     public string Keyspace { get; set; } = "instagram";

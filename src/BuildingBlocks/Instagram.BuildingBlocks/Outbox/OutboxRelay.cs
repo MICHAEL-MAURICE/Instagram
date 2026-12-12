@@ -52,12 +52,15 @@ public sealed class OutboxRelay<TDb>(IServiceScopeFactory scopes, IEventPublishe
         var db = scope.ServiceProvider.GetRequiredService<TDb>();
         await using var tx = await db.Database.BeginTransactionAsync(ct);
         var now = DateTimeOffset.UtcNow;
+        // Table name comes from the EF model (schema-qualified per service), never from input.
+        var entity = db.Model.FindEntityType(typeof(OutboxMessage))!;
+        var table = entity.GetSchema() is { } schema ? $"\"{schema}\".\"{entity.GetTableName()}\"" : $"\"{entity.GetTableName()}\"";
         var rows = await db.OutboxMessages
-            .FromSqlInterpolated($"""
-                SELECT * FROM outbox_messages
-                WHERE "DispatchedAt" IS NULL AND ("NextAttemptAt" IS NULL OR "NextAttemptAt" <= {now})
-                ORDER BY "CreatedAt" LIMIT {BatchSize} FOR UPDATE SKIP LOCKED
-                """)
+            .FromSqlRaw($$"""
+                SELECT * FROM {{table}}
+                WHERE "DispatchedAt" IS NULL AND ("NextAttemptAt" IS NULL OR "NextAttemptAt" <= {0})
+                ORDER BY "CreatedAt" LIMIT {1} FOR UPDATE SKIP LOCKED
+                """, now, BatchSize)
             .ToListAsync(ct);
         if (rows.Count == 0) return 0;
 

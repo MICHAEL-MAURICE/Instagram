@@ -17,6 +17,7 @@ builder.Services.AddTieredCaching(builder.Configuration);
 builder.Services.AddObjectStorage(builder.Configuration);
 builder.Services.AddScoped<FeedService>();
 builder.Services.AddSingleton<RankingClient>();
+builder.Services.AddHostedService<RankingWarmup>();
 builder.Services.AddGrpcClient<Ranker.RankerClient>(o => o.Address = new Uri(builder.Configuration["Ranking:Address"] ?? "http://localhost:8081"))
     .ConfigureChannel(c => c.MaxRetryAttempts = 0);
 
