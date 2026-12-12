@@ -37,13 +37,19 @@ All TTLs get ±20 % jitter so keys written together do not expire together.
 * **Negative caching.** Not-found profiles/posts are cached briefly (10 s / 5 s), so scans for nonexistent ids don't reach Cassandra.
 * **Invalidation.** Writers delete the L2 key and publish the key on a Redis channel; every instance drops its L1 copy.
   Pub/sub is best effort, so the short L1 TTL bounds staleness when a message is lost.
-* **Redis circuit breaker.** 3 consecutive failures open the circuit for 5 s (1 s Redis timeouts). While open, callers skip Redis
-  immediately and go to L1 + Cassandra; a half-open probe closes it. S11 (Redis `docker pause`d, 200 rps feed): 0 errors and the
-  circuit reported `open`, but latency rose sharply: p50 7.6 → 8.2 ms, p95 37 → 892 ms, p99 84 → 1,983 ms. Server time went 9.5 → 91.8 ms
-  (every feed read from Cassandra, plus the 1 s timeouts paid before the breaker opened and again on each half-open probe). Likes
-  kept working; a new post became visible without Redis in 6.2 s. After unpause the circuit closed in 4.1 s and latency recovered
-  (p99 59.9 ms). A paused Redis hangs connections rather than refusing them, which is the worst case for a timeout-based breaker;
-  a lower Redis timeout or a longer open period would cut the tail.
+* **Redis circuit breaker.** 3 consecutive failures open the circuit for 5 s. While it is open, callers skip Redis immediately
+  and go to L1 + Cassandra; a half-open probe closes it. Redis command timeouts are **250 ms** (sync and async). Redis normally
+  answers in about 1 ms, and a longer timeout makes every request hold a feed-limiter permit while a hung Redis is detected
+  (ADR-0010). Timeouts, Redis exceptions, disposal and multiplexer-originated cancellation all count as failures and return the
+  fallback.
+* **S11 history** (Redis `docker pause`d, 200 rps feed):
+  * Epoch A, 1 s timeouts, 512 + 256 limiter: 0 errors. p99 84 → 1,983 ms; server time 9.5 → 91.8 ms.
+  * Final run 1, 1 s timeouts, 128 + 64 limiter: **failed**, 2.27 % 503s (limiter saturated while requests waited on Redis).
+  * Final run 2, 250 ms timeouts: passed, but with 0.83 % 500s from an uncaught `TaskCanceledException`. Fixed.
+  * Final run 3, after the fix: see [TEST-RESULTS.md](../testing/TEST-RESULTS.md).
+
+  Likes kept working throughout, and new posts became visible without Redis in 3.9–6.2 s. A paused Redis hangs connections
+  instead of refusing them, which is the worst case for a timeout-based breaker.
 * **Feed ZSETs only for active viewers.** A ZSET is created when a viewer reads their feed (warmed from Cassandra) and
   receives fan-out ZADDs afterwards (only if it exists). Inactive users cost no Redis memory. A `__complete` sentinel records that
   the ZSET holds the full recent window, so a partial ZSET is never mistaken for an empty feed.

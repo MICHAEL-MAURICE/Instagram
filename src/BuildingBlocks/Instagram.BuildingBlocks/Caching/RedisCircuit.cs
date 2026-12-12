@@ -57,7 +57,10 @@ public sealed class RedisCircuit(IConnectionMultiplexer redis, IOptions<RedisOpt
             Success();
             return r;
         }
-        catch (Exception ex) when (ex is RedisException or TimeoutException or ObjectDisposedException)
+        // OperationCanceledException: callers pass no token, so a cancellation here comes from the multiplexer itself, which
+        // cancels its queued commands when it declares a connection dead. Found in S11: 50 requests failed with 500 at that
+        // moment before this was caught.
+        catch (Exception ex) when (ex is RedisException or TimeoutException or ObjectDisposedException or OperationCanceledException)
         {
             Failure(ex);
             return fallback;

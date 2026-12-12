@@ -49,6 +49,10 @@ measured run.
 * S11 failed in the final run (2.27 % 503s while Redis was paused). The cause was the new 128 + 64 feed limiter combined with 1 s
   Redis command timeouts. Timeouts were lowered to 250 ms in compose, the code default and Terraform (Terraform had set none, so
   the client default of 5 s would have applied). The failing TRX and record are kept in `docs/testing/results/superseded/`.
+* In the S11 re-run (250 ms timeouts), the test passed its < 1 % threshold, but 50 requests (0.83 %) returned **500**. At the moment
+  StackExchange.Redis declared the paused connection dead, it cancelled its queued commands with `TaskCanceledException`, which
+  `RedisCircuit.TryAsync` did not catch. Fixed (cancellation is treated as a Redis failure, because callers pass no token), with a
+  unit test that fails without the fix. Images were rebuilt and every suite re-run.
 * Terraform autoscaling watched the wrong queue name (`feed.fanout`, should be `fanout.batches`).
 * Maintenance-worker histogram names lacked the `_milliseconds` unit suffix used by the dashboards.
 * Several documentation statements that did not match the code were corrected after verification: CRR scope, reconciliation

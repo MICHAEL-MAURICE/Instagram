@@ -224,3 +224,43 @@ public class UploadProtocolTests
     public void EverythingMissingIsOneRange() =>
         Assert.Equal([0, 99], Instagram.Upload.Api.UploadService.MissingRanges(new HashSet<int>(), 100).Single());
 }
+
+public class RedisCircuitTests
+{
+    /// <summary>Minimal IConnectionMultiplexer stand-in: connected, every other member unused by these tests.</summary>
+    public class FakeMultiplexer : System.Reflection.DispatchProxy
+    {
+        protected override object? Invoke(System.Reflection.MethodInfo? m, object?[]? args) => m?.Name switch
+        {
+            "get_IsConnected" => true,
+            "GetDatabase" => null,
+            _ => throw new NotSupportedException(m?.Name),
+        };
+    }
+
+    private static RedisCircuit NewCircuit() => new(
+        System.Reflection.DispatchProxy.Create<StackExchange.Redis.IConnectionMultiplexer, FakeMultiplexer>(),
+        Microsoft.Extensions.Options.Options.Create(new RedisOptions { FailureThreshold = 3, OpenSeconds = 5 }),
+        Microsoft.Extensions.Logging.Abstractions.NullLogger<RedisCircuit>.Instance);
+
+    [Fact]
+    public async Task CancellationFromTheMultiplexerFallsBackInsteadOfFailingTheRequest()
+    {
+        var circuit = NewCircuit();
+        var r = await circuit.TryAsync<string>(_ => Task.FromException<string>(new TaskCanceledException()), "fallback");
+        Assert.Equal("fallback", r);
+    }
+
+    [Fact]
+    public async Task ThreeFailuresOpenTheCircuitAndCallsAreSkipped()
+    {
+        var circuit = NewCircuit();
+        for (var i = 0; i < 3; i++)
+            await circuit.TryAsync<int>(_ => Task.FromException<int>(new TimeoutException()), -1);
+        Assert.Equal("open", circuit.State);
+        var called = false;
+        var r = await circuit.TryAsync(_ => { called = true; return Task.FromResult(1); }, -1);
+        Assert.False(called);
+        Assert.Equal(-1, r);
+    }
+}
