@@ -58,15 +58,27 @@ auth.MapPost("/register", async (RegisterRequest req, UserManager<AppUser> users
     };
     // User row + UserRegistered outbox row commit atomically.
     await using var tx = await db.Database.BeginTransactionAsync();
-    var result = await users.CreateAsync(user, req.Password);
-    if (!result.Succeeded)
+    try
     {
-        log.LogInformation("audit: registration rejected for {Username}: {Errors}", req.Username, string.Join(',', result.Errors.Select(e => e.Code)));
-        return Results.ValidationProblem(result.Errors.GroupBy(e => e.Code).ToDictionary(g => g.Key, g => g.Select(e => e.Description).ToArray()));
+        var result = await users.CreateAsync(user, req.Password);
+        if (!result.Succeeded)
+        {
+            log.LogInformation("audit: registration rejected for {Username}: {Errors}", req.Username, string.Join(',', result.Errors.Select(e => e.Code)));
+            return result.Errors.Any(e => e.Code is "DuplicateUserName" or "DuplicateEmail")
+                ? Results.Problem("username or email already taken", statusCode: StatusCodes.Status409Conflict)
+                : Results.ValidationProblem(result.Errors.GroupBy(e => e.Code).ToDictionary(g => g.Key, g => g.Select(e => e.Description).ToArray()));
+        }
+        db.AddOutboxEvent(new UserRegistered(user.Id, user.UserName!, user.DisplayName, user.CreatedAt), "identity-api");
+        await db.SaveChangesAsync();
+        await tx.CommitAsync();
     }
-    db.AddOutboxEvent(new UserRegistered(user.Id, user.UserName!, user.DisplayName, user.CreatedAt), "identity-api");
-    await db.SaveChangesAsync();
-    await tx.CommitAsync();
+    catch (Exception ex) when (UniqueViolation.Is(ex))
+    {
+        // Two concurrent registrations both pass Identity's "name free?" pre-check; the unique index decides.
+        // Found by the E2E concurrency test (previously surfaced as HTTP 500).
+        log.LogInformation("audit: registration lost a uniqueness race for {Username}", req.Username);
+        return Results.Problem("username or email already taken", statusCode: StatusCodes.Status409Conflict);
+    }
     log.LogInformation("audit: user registered {UserId} {Username}", user.Id, user.UserName);
     var (token, exp) = tokens.Issue(user, []);
     return Results.Ok(new AuthResponse(token, exp, user.Id, user.UserName!, user.DisplayName));
@@ -135,5 +147,15 @@ internal static class Seed
         await db.SaveChangesAsync();
         await tx.CommitAsync();
         log.LogInformation("audit: admin user seeded {UserId}", user.Id);
+    }
+}
+
+internal static class UniqueViolation
+{
+    public static bool Is(Exception ex)
+    {
+        for (var e = ex; e is not null; e = e.InnerException)
+            if (e is Npgsql.PostgresException { SqlState: Npgsql.PostgresErrorCodes.UniqueViolation }) return true;
+        return false;
     }
 }

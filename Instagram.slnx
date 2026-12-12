@@ -32,7 +32,9 @@
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Instagram.ArchitectureTests/Instagram.ArchitectureTests.csproj" />
+    <Project Path="tests/Instagram.EndToEndTests/Instagram.EndToEndTests.csproj" />
     <Project Path="tests/Instagram.IntegrationTests/Instagram.IntegrationTests.csproj" />
+    <Project Path="tests/Instagram.ResilienceTests/Instagram.ResilienceTests.csproj" />
     <Project Path="tests/Instagram.UnitTests/Instagram.UnitTests.csproj" />
   </Folder>
 </Solution>

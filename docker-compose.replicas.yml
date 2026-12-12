@@ -1,0 +1,12 @@
+# Two feed-api replicas behind YARP (round robin + active health checks), for the replica-count experiment:
+#   docker compose -f docker-compose.yml -f docker-compose.perf.yml -f docker-compose.replicas.yml up -d feed-api-2 gateway
+services:
+  feed-api-2:
+    extends: { file: docker-compose.yml, service: feed-api }
+  gateway:
+    environment:
+      ReverseProxy__Clusters__feed__LoadBalancingPolicy: RoundRobin
+      ReverseProxy__Clusters__feed__HealthCheck__Active__Enabled: "true"
+      ReverseProxy__Clusters__feed__HealthCheck__Active__Path: /health/ready
+      ReverseProxy__Clusters__feed__HealthCheck__Active__Interval: "00:00:05"
+      ReverseProxy__Clusters__feed__Destinations__d2__Address: http://feed-api-2:8080
