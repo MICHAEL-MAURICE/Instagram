@@ -19,6 +19,15 @@ scripts/dev-secrets.sh
 scripts/build-images.sh
 ```
 
+Behind a TLS-intercepting HTTPS proxy (as in the environment this was built in), the media-worker image's `apt-get install ffmpeg`
+needs the proxy's CA and, when the proxy listens on the host loopback, host networking for the build:
+
+```bash
+BUILD_NETWORK=host EXTRA_CA_DIR=/path/to/dir-with-proxy-ca-crt scripts/build-images.sh --prebuilt
+```
+
+The CA is mounted only for the build step and removed from the final image.
+
 ```bash
 docker compose up -d
 ```
