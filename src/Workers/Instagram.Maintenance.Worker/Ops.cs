@@ -86,16 +86,16 @@ public sealed class OpsService(IHttpClientFactory http, IOptions<OpsOptions> ops
         if (string.IsNullOrWhiteSpace(ops.Value.PrometheusUrl)) return null;
         var queries = new Dictionary<string, string>
         {
-            ["feedP50Ms"] = "histogram_quantile(0.50, sum(rate(ig_feed_latency_ms_bucket[5m])) by (le))",
-            ["feedP95Ms"] = "histogram_quantile(0.95, sum(rate(ig_feed_latency_ms_bucket[5m])) by (le))",
-            ["feedP99Ms"] = "histogram_quantile(0.99, sum(rate(ig_feed_latency_ms_bucket[5m])) by (le))",
-            ["celebrityMergeP95Ms"] = "histogram_quantile(0.95, sum(rate(ig_feed_celebrity_merge_ms_bucket[5m])) by (le))",
-            ["fanoutCompletionP95Ms"] = "histogram_quantile(0.95, sum(rate(ig_fanout_completion_ms_bucket[15m])) by (le))",
+            ["feedP50Ms"] = "histogram_quantile(0.50, sum(rate(ig_feed_latency_ms_milliseconds_bucket[5m])) by (le))",
+            ["feedP95Ms"] = "histogram_quantile(0.95, sum(rate(ig_feed_latency_ms_milliseconds_bucket[5m])) by (le))",
+            ["feedP99Ms"] = "histogram_quantile(0.99, sum(rate(ig_feed_latency_ms_milliseconds_bucket[5m])) by (le))",
+            ["celebrityMergeP95Ms"] = "histogram_quantile(0.95, sum(rate(ig_feed_celebrity_merge_ms_milliseconds_bucket[5m])) by (le))",
+            ["fanoutCompletionP95Ms"] = "histogram_quantile(0.95, sum(rate(ig_fanout_completion_ms_milliseconds_bucket[15m])) by (le))",
             ["cacheHitRatio"] = "sum(rate(ig_cache_hits_total[5m])) / (sum(rate(ig_cache_hits_total[5m])) + sum(rate(ig_cache_misses_total[5m])))",
             ["rankingFallbackPerSec"] = "sum(rate(ig_feed_ranking_fallback_total[5m]))",
-            ["feedRps"] = "sum(rate(ig_feed_latency_ms_count[1m]))",
+            ["feedRps"] = "sum(rate(ig_feed_latency_ms_milliseconds_count[1m]))",
             ["uploadChunksPerSec"] = "sum(rate(ig_upload_chunks_confirmed_total[1m]))",
-            ["mediaProcessingP95Ms"] = "histogram_quantile(0.95, sum(rate(ig_media_processing_ms_bucket[15m])) by (le))",
+            ["mediaProcessingP95Ms"] = "histogram_quantile(0.95, sum(rate(ig_media_processing_ms_milliseconds_bucket[15m])) by (le))",
             ["feedRowsWrittenPerSec"] = "sum(rate(ig_fanout_feed_rows_total[1m]))"
         };
         var client = http.CreateClient("prometheus");

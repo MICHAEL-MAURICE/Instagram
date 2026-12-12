@@ -34,9 +34,9 @@ case "${1:-all}" in
     reset
     "${LG[@]}" run --scenario feed --rate 200 --duration 90 --spike 1500,30,15 --warmup 10 --label spike-200-1500-200 ;;
   uploads)
-    head -c $((10*1024*1024)) /dev/urandom > /tmp/ig-upload-10mb.bin
-    ffmpeg -loglevel error -y -f lavfi -i testsrc2=size=3000x3000:rate=1 -frames:v 1 -q:v 2 benchmarks/Scenarios/large.jpg
-    for p in 1 4; do "${LG[@]}" run --scenario upload --upload-file benchmarks/Scenarios/large.jpg --parallel-chunks "$p" --rate 2 --duration "$D" --no-warmup --label "upload-parallel$p"; done ;;
+    # 4000x4000 random-luma JPEG (~11.6 MB, 12 chunks of 1 MiB): noise defeats JPEG compression so the file spans many chunks.
+    ffmpeg -loglevel error -y -f lavfi -i "nullsrc=s=4000x4000,geq=lum='random(1)*255':cb=128:cr=128" -frames:v 1 -q:v 1 benchmarks/Scenarios/large.jpg
+    for p in 1 4 8; do "${LG[@]}" run --scenario upload --upload-file benchmarks/Scenarios/large.jpg --parallel-chunks "$p" --rate "${UPLOAD_RATE:-1}" --duration "$D" --no-warmup --label "upload-11mb-parallel$p"; done ;;
   mixed)
     reset
     "${LG[@]}" run --scenario mixed --rate "${RATE:-400}" --duration "$D" --warmup 15 --label "mixed-${RATE:-400}rps" ;;

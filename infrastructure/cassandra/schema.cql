@@ -6,7 +6,7 @@
 --   local single node : {'class':'NetworkTopologyStrategy','datacenter1':1}
 --   local 3-node      : {'class':'NetworkTopologyStrategy','datacenter1':3}
 --   production        : {'class':'NetworkTopologyStrategy','us-east':3,'eu-west':3}
--- Full rationale per table: docs/architecture/cassandra-data-model.md
+-- Full rationale per table: docs/architecture/CASSANDRA-DATA-MODEL.md
 -- =====================================================================================
 
 CREATE KEYSPACE IF NOT EXISTS instagram WITH replication = {{REPLICATION}} AND durable_writes = true;
