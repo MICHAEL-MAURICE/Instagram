@@ -1,0 +1,468 @@
+{
+  "uid": "instagram-overview",
+  "title": "Instagram \u2014 service overview",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "10s",
+  "time": {
+    "from": "now-30m",
+    "to": "now"
+  },
+  "tags": [
+    "instagram"
+  ],
+  "panels": [
+    {
+      "type": "timeseries",
+      "title": "Feed latency (ms)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prom"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.5, sum(rate(ig_feed_latency_ms_milliseconds_bucket[5m])) by (le))",
+          "legendFormat": "p50"
+        },
+        {
+          "refId": "B",
+          "expr": "histogram_quantile(0.95, sum(rate(ig_feed_latency_ms_milliseconds_bucket[5m])) by (le))",
+          "legendFormat": "p95"
+        },
+        {
+          "refId": "C",
+          "expr": "histogram_quantile(0.99, sum(rate(ig_feed_latency_ms_milliseconds_bucket[5m])) by (le))",
+          "legendFormat": "p99"
+        }
+      ],
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 0
+      },
+      "id": 1
+    },
+    {
+      "type": "timeseries",
+      "title": "HTTP requests/s by service and status",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prom"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (service, http_response_status_code) (rate(http_server_request_duration_seconds_count[1m]))",
+          "legendFormat": "{{service}} {{http_response_status_code}}"
+        }
+      ],
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 0
+      },
+      "id": 2
+    },
+    {
+      "type": "timeseries",
+      "title": "Cache hit ratio by service (L1+L2 hits / lookups) and misses/s by cache",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prom"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (service) (rate(ig_cache_hits_total[5m])) / (sum by (service) (rate(ig_cache_hits_total[5m])) + sum by (service) (rate(ig_cache_misses_total[5m])))",
+          "legendFormat": "{{service}} hit ratio"
+        },
+        {
+          "refId": "B",
+          "expr": "sum by (cache) (rate(ig_cache_misses_total[5m]))",
+          "legendFormat": "miss/s {{cache}}"
+        }
+      ],
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 8
+      },
+      "id": 3
+    },
+    {
+      "type": "timeseries",
+      "title": "Cassandra query latency p95 (ms) by service",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prom"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.95, sum(rate(ig_cassandra_query_ms_milliseconds_bucket[5m])) by (le, service))",
+          "legendFormat": "{{service}}"
+        }
+      ],
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 8
+      },
+      "id": 4
+    },
+    {
+      "type": "timeseries",
+      "title": "Celebrity merge p95 (ms) / ranking fallbacks/s",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prom"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.95, sum(rate(ig_feed_celebrity_merge_ms_milliseconds_bucket[5m])) by (le))",
+          "legendFormat": "merge p95"
+        },
+        {
+          "refId": "B",
+          "expr": "sum(rate(ig_feed_ranking_fallback_total[5m]))",
+          "legendFormat": "ranking fallback/s"
+        }
+      ],
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 16
+      },
+      "id": 5
+    },
+    {
+      "type": "timeseries",
+      "title": "Fan-out: feed rows written/s and celebrity skips/s",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prom"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(rate(ig_fanout_feed_rows_total[1m]))",
+          "legendFormat": "rows/s"
+        },
+        {
+          "refId": "B",
+          "expr": "sum(rate(ig_fanout_skipped_celebrity_total[1m]))",
+          "legendFormat": "celebrity skips/s"
+        }
+      ],
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 16
+      },
+      "id": 6
+    },
+    {
+      "type": "timeseries",
+      "title": "Fan-out completion p95 (ms)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prom"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.95, sum(rate(ig_fanout_completion_ms_milliseconds_bucket[15m])) by (le))",
+          "legendFormat": "completion p95"
+        },
+        {
+          "refId": "B",
+          "expr": "histogram_quantile(0.95, sum(rate(ig_fanout_batch_ms_milliseconds_bucket[5m])) by (le))",
+          "legendFormat": "batch p95"
+        }
+      ],
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 24
+      },
+      "id": 7
+    },
+    {
+      "type": "timeseries",
+      "title": "RabbitMQ ready messages by queue",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prom"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (queue) (rabbitmq_queue_messages_ready)",
+          "legendFormat": "{{queue}}"
+        }
+      ],
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 24
+      },
+      "id": 8
+    },
+    {
+      "type": "timeseries",
+      "title": "Message queue latency p95 (ms) by service",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prom"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.95, sum(rate(ig_message_queue_latency_ms_milliseconds_bucket[5m])) by (le, service))",
+          "legendFormat": "{{service}}"
+        }
+      ],
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 32
+      },
+      "id": 9
+    },
+    {
+      "type": "timeseries",
+      "title": "Messages: retried / dead-lettered / duplicates per s",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prom"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(rate(ig_messages_retried_total[5m]))",
+          "legendFormat": "retried"
+        },
+        {
+          "refId": "B",
+          "expr": "sum(rate(ig_messages_dead_lettered_total[5m]))",
+          "legendFormat": "dead-lettered"
+        },
+        {
+          "refId": "C",
+          "expr": "sum(rate(ig_messages_duplicate_total[5m]))",
+          "legendFormat": "duplicate (inbox)"
+        }
+      ],
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 32
+      },
+      "id": 10
+    },
+    {
+      "type": "timeseries",
+      "title": "Uploads: chunks/s, completed/s, resumed/s",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prom"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(rate(ig_upload_chunks_confirmed_total[1m]))",
+          "legendFormat": "chunks"
+        },
+        {
+          "refId": "B",
+          "expr": "sum(rate(ig_uploads_completed_total[1m]))",
+          "legendFormat": "completed"
+        },
+        {
+          "refId": "C",
+          "expr": "sum(rate(ig_uploads_resumed_total[1m]))",
+          "legendFormat": "resumed"
+        }
+      ],
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 40
+      },
+      "id": 11
+    },
+    {
+      "type": "timeseries",
+      "title": "Upload ingest (bytes/s) and assembly p95",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prom"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(rate(ig_upload_bytes_total[1m]))",
+          "legendFormat": "bytes/s"
+        },
+        {
+          "refId": "B",
+          "expr": "histogram_quantile(0.95, sum(rate(ig_upload_assembly_ms_milliseconds_bucket[5m])) by (le))",
+          "legendFormat": "assembly p95 ms"
+        }
+      ],
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 40
+      },
+      "id": 12
+    },
+    {
+      "type": "timeseries",
+      "title": "Media processing p95 (ms)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prom"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.95, sum(rate(ig_media_processing_ms_milliseconds_bucket[15m])) by (le))",
+          "legendFormat": "p95"
+        }
+      ],
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 48
+      },
+      "id": 13
+    },
+    {
+      "type": "timeseries",
+      "title": "Gateway rate-limited/s and outbox failures/s",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prom"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(rate(ig_rate_limited_total[1m]))",
+          "legendFormat": "429/s"
+        },
+        {
+          "refId": "B",
+          "expr": "sum(rate(ig_outbox_failures_total[5m]))",
+          "legendFormat": "outbox failures/s"
+        }
+      ],
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 48
+      },
+      "id": 14
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <Description>Media-processing worker: consumes MediaProcessingRequested, produces derivatives, promotes to permanent storage.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Instagram.Media.Processing\Instagram.Media.Processing.csproj" />
+    <ProjectReference Include="..\..\Services\Instagram.Social.Data\Instagram.Social.Data.csproj" />
+  </ItemGroup>
+</Project>

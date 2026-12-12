@@ -1,0 +1,44 @@
+{
+  "id": "S12b",
+  "title": "Disable ranking (service down) and verify chronological fallback",
+  "status": "Passed",
+  "error": null,
+  "executedAtUtc": "2026-12-12T11:58:58.7894734+00:00",
+  "durationSeconds": 44.9,
+  "measurements": {
+    "rankingDown": {
+      "TargetRps": 200,
+      "OkRps": 200,
+      "ErrorRate": 0,
+      "p50": 9.38,
+      "p95": 26.93,
+      "p99": 55.26,
+      "StatusCodes": {
+        "200": 4000
+      },
+      "diag": {
+        "sampled": 800,
+        "cacheHitRatio": 0.4375,
+        "rankingFallbackRatio": 1,
+        "degradedRatio": 1,
+        "avgPushCandidates": 10.7,
+        "avgPullCandidates": 19,
+        "avgServerTotalMs": 8.49,
+        "avgCandidateMs": 1.7,
+        "avgCelebrityMergeMs": 0.02,
+        "avgHydrateMs": 2.9,
+        "avgRankMs": 0.04,
+        "strategies": {
+          "Hybrid/chronological": 800
+        }
+      }
+    },
+    "rankingReported": "chronological",
+    "fallback": true,
+    "notes": [
+      "ranking unavailable (error:Unavailable): chronological order"
+    ],
+    "secondsUntilRankedAgainAfterRestart": 2.49
+  },
+  "notes": []
+}

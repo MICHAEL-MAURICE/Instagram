@@ -1,0 +1,966 @@
+{
+  "label": "cold-cache-300rps",
+  "environment": {
+    "timestampUtc": "2026-12-12T01:51:32.9327208+00:00",
+    "host": "single VM (all services, datastores and the load generator share it)",
+    "logicalCpus": 4,
+    "cpuModel": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+    "memory": "16473220 kB",
+    "os": "Ubuntu 24.04.5 LTS",
+    "dotnet": ".NET 10.0.16",
+    "docker": "29.9.3",
+    "gitCommit": "305a6c6",
+    "serverGc": true,
+    "composeImages": [
+      {
+        "ID": "sha256:61f5919b9aae0d8fa40fef924bf64d84d6257fc1c15d345646919257967946f5",
+        "ContainerName": "instagram-ranking-grpc-1",
+        "Repository": "instagram/ranking-grpc",
+        "Tag": "dev",
+        "Platform": "linux/amd64",
+        "Size": 375266976,
+        "Created": "2026-12-12T00:26:17.092692263Z",
+        "LastTagTime": "2026-12-12T00:26:17.847082135Z"
+      },
+      {
+        "ID": "sha256:5f0351d5ab64a4ce9ab0a1a7e6a5483551cfaf794095c13ab57cf84450b9a7bd",
+        "ContainerName": "instagram-gateway-1",
+        "Repository": "instagram/gateway",
+        "Tag": "dev",
+        "Platform": "linux/amd64",
+        "Size": 370081240,
+        "Created": "2026-12-12T00:25:53.676372661Z",
+        "LastTagTime": "2026-12-12T00:25:54.34416435Z"
+      },
+      {
+        "ID": "sha256:2f273c245a9252da83fae68a926036c4ed7988c69a847c7b6e73e8f802eada31",
+        "ContainerName": "instagram-cassandra-1",
+        "Repository": "cassandra",
+        "Tag": "5.0",
+        "Platform": "linux/amd64",
+        "Size": 538564708,
+        "Created": "2026-12-02T05:28:52.707357861Z",
+        "LastTagTime": "2026-12-11T23:17:42.714149354Z"
+      },
+      {
+        "ID": "sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe",
+        "ContainerName": "instagram-redis-1",
+        "Repository": "redis",
+        "Tag": "7-alpine",
+        "Platform": "linux/amd64",
+        "Size": 57976413,
+        "Created": "2026-11-09T20:09:32.419853068Z",
+        "LastTagTime": "2026-12-11T23:14:25.424684569Z"
+      },
+      {
+        "ID": "sha256:776c1536c88671c631fd0f8308fd7feaa5d069804777ad7338c7863aa92b9f90",
+        "ContainerName": "instagram-notifications-api-1",
+        "Repository": "instagram/notifications-api",
+        "Tag": "dev",
+        "Platform": "linux/amd64",
+        "Size": 374347954,
+        "Created": "2026-12-12T00:26:21.622055764Z",
+        "LastTagTime": "2026-12-12T00:26:22.418347869Z"
+      },
+      {
+        "ID": "sha256:fb5ef19948382cde225dd12d55b9b19e9465ef2a929be3648598e1381ea2e9da",
+        "ContainerName": "instagram-maintenance-worker-1",
+        "Repository": "instagram/maintenance-worker",
+        "Tag": "dev",
+        "Platform": "linux/amd64",
+        "Size": 374891325,
+        "Created": "2026-12-12T00:26:58.122888257Z",
+        "LastTagTime": "2026-12-12T00:26:58.903236257Z"
+      },
+      {
+        "ID": "sha256:c7bea50382aeeff12856d8e0c03992bfb877856c9926e83882000e20e5ba8a19",
+        "ContainerName": "instagram-feed-api-1",
+        "Repository": "instagram/feed-api",
+        "Tag": "dev",
+        "Platform": "linux/amd64",
+        "Size": 375042330,
+        "Created": "2026-12-12T00:56:34.269554253Z",
+        "LastTagTime": "2026-12-12T00:56:35.102863425Z"
+      },
+      {
+        "ID": "sha256:69bd3c4d8d79b74723bfd68c9fbd9085155d4d4b44a5a136d87502f3075cc68c",
+        "ContainerName": "instagram-objectstore-1",
+        "Repository": "rustfs/rustfs",
+        "Tag": "latest",
+        "Platform": "linux/amd64",
+        "Size": 500963312,
+        "Created": "2026-11-26T11:58:41.540625681Z",
+        "LastTagTime": "2026-12-11T23:57:18.030937685Z"
+      },
+      {
+        "ID": "sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10",
+        "ContainerName": "instagram-cdn-1",
+        "Repository": "nginx",
+        "Tag": "1.27-alpine",
+        "Platform": "linux/amd64",
+        "Size": 73574743,
+        "Created": "2025-04-16T14:50:31Z",
+        "LastTagTime": "2026-12-11T23:17:37.754041867Z"
+      },
+      {
+        "ID": "sha256:69bacad2d537e24ac7f3e54cf875c3f0c2e8a985a40db3f63d27ab777748cd67",
+        "ContainerName": "instagram-postgres-1",
+        "Repository": "postgres",
+        "Tag": "17-alpine",
+        "Platform": "linux/amd64",
+        "Size": 438696645,
+        "Created": "2026-12-08T01:21:51.579206933Z",
+        "LastTagTime": "2026-12-11T23:17:33.606395142Z"
+      },
+      {
+        "ID": "sha256:5d56912239b90c416e27e3a8efcb57ebfd623d9d1d269b94cc113ecb26abfd17",
+        "ContainerName": "instagram-upload-api-1",
+        "Repository": "instagram/upload-api",
+        "Tag": "dev",
+        "Platform": "linux/amd64",
+        "Size": 372672869,
+        "Created": "2026-12-12T00:26:02.077377199Z",
+        "LastTagTime": "2026-12-12T00:26:02.780279142Z"
+      },
+      {
+        "ID": "sha256:7b3838c072128cd7900bfaec7b1fa84b8e150b2b5df718ab37f147298b11a921",
+        "ContainerName": "instagram-social-api-1",
+        "Repository": "instagram/social-api",
+        "Tag": "dev",
+        "Platform": "linux/amd64",
+        "Size": 373622303,
+        "Created": "2026-12-12T00:56:29.169044142Z",
+        "LastTagTime": "2026-12-12T00:56:30.027745499Z"
+      },
+      {
+        "ID": "sha256:0529c64ff0499cebc4d1cfdbcb95caaf5f9694f83c7f183a3fe24c6330839cb0",
+        "ContainerName": "instagram-fanout-worker-1",
+        "Repository": "instagram/fanout-worker",
+        "Tag": "dev",
+        "Platform": "linux/amd64",
+        "Size": 373523823,
+        "Created": "2026-12-12T00:26:25.775979979Z",
+        "LastTagTime": "2026-12-12T00:26:26.515850012Z"
+      },
+      {
+        "ID": "sha256:e95eadca1600eac4a0de42346a618dc80ccc9582e88c06c43ba4fb2885a0e897",
+        "ContainerName": "instagram-web-1",
+        "Repository": "instagram/web",
+        "Tag": "dev",
+        "Platform": "linux/amd64",
+        "Size": 95451800,
+        "Created": "2026-12-12T00:27:12.62396314Z",
+        "LastTagTime": "2026-12-12T00:27:13.139624551Z"
+      },
+      {
+        "ID": "sha256:c4eba96a29808221589fd10fc994d6ac1d7cefdb7575324ff4cea165b27e2b69",
+        "ContainerName": "instagram-media-worker-1",
+        "Repository": "instagram/media-worker",
+        "Tag": "dev",
+        "Platform": "linux/amd64",
+        "Size": 1565875189,
+        "Created": "2026-12-12T00:26:32.827346678Z",
+        "LastTagTime": "2026-12-12T00:26:50.170341801Z"
+      },
+      {
+        "ID": "sha256:405685a673ff9cfd7fbbe914866a893c7769ecdcc873dad955c3182b7a065926",
+        "ContainerName": "instagram-identity-api-1",
+        "Repository": "instagram/identity-api",
+        "Tag": "dev",
+        "Platform": "linux/amd64",
+        "Size": 372813232,
+        "Created": "2026-12-12T01:21:55.372170736Z",
+        "LastTagTime": "2026-12-12T01:21:56.074133089Z"
+      },
+      {
+        "ID": "sha256:e9c134e8b52728c318298028ece105cee663df795de370155869843fcdd04a1a",
+        "ContainerName": "instagram-rabbitmq-1",
+        "Repository": "rabbitmq",
+        "Tag": "4-management-alpine",
+        "Platform": "linux/amd64",
+        "Size": 290525781,
+        "Created": "2026-12-09T21:35:13.225424229Z",
+        "LastTagTime": "2026-12-11T23:17:42.203674072Z"
+      }
+    ]
+  },
+  "payload": {
+    "command": "run --scenario feed --rate 300 --duration 60 --cold --label cold-cache-300rps",
+    "target": "http://localhost:8080",
+    "seed": {
+      "runId": "lt12120048",
+      "users": 10000,
+      "physicalEdges": 497933,
+      "phantomEdges": 125482,
+      "logicalUsers": 135482,
+      "posts": 20024,
+      "pushRows": 1192010,
+      "celebrities": [
+        {
+          "id": "01a267b8-fb19-700b-b306-452cf9b9ea23",
+          "followers": 50000
+        },
+        {
+          "id": "01a267b8-fb19-7bd6-b788-b79cce4b5c31",
+          "followers": 50000
+        },
+        {
+          "id": "01a267b8-fb19-71cd-9b3b-00ac5f6ef068",
+          "followers": 50000
+        }
+      ],
+      "options": {
+        "users": 10000,
+        "zipfS": 1.1,
+        "meanFollows": 50,
+        "celebrities": 3,
+        "celebrityFollowers": 50000,
+        "markCelebrities": true,
+        "postsPerUser": 2,
+        "celebrityPosts": 10,
+        "pushCelebrityRows": true,
+        "mediaId": null,
+        "parallelism": 128,
+        "seed": 42,
+        "prefix": "lt"
+      }
+    },
+    "result": {
+      "scenario": "feed",
+      "label": "cold-cache-300rps",
+      "phases": [
+        {
+          "rate": 300,
+          "duration": "00:01:00",
+          "label": "steady"
+        }
+      ],
+      "durationSeconds": 60,
+      "offered": 18000,
+      "completed": 18000,
+      "ok": 17613,
+      "errors": 387,
+      "droppedByGenerator": 0,
+      "targetRps": 300,
+      "achievedRps": 300,
+      "okRps": 293.6,
+      "errorRate": 0.0215,
+      "latency": {
+        "p50": 13.01,
+        "p90": 112.32,
+        "p95": 929.28,
+        "p99": 3211.26,
+        "p999": 3973.12,
+        "max": 4188.16,
+        "mean": 151.28458837222504,
+        "count": 17613
+      },
+      "serviceTime": {
+        "p50": 13.39,
+        "p90": 112.96,
+        "p95": 930.3,
+        "p99": 3211.26,
+        "p999": 3973.12,
+        "max": 4182.02,
+        "mean": 151.7975445977403,
+        "count": 17613
+      },
+      "statusCodes": {
+        "200": 17613,
+        "503": 387
+      },
+      "perOperation": {
+        "feed": {
+          "p50": 13.01,
+          "p90": 112.32,
+          "p95": 929.28,
+          "p99": 3211.26,
+          "p999": 3973.12,
+          "max": 4188.16,
+          "mean": 151.28458837222504,
+          "count": 17613
+        }
+      },
+      "timeline": [
+        {
+          "t": 0,
+          "phase": "steady",
+          "targetRate": 300,
+          "ok": 224,
+          "errors": 76,
+          "p50": 3489.79,
+          "p99": 4112.38
+        },
+        {
+          "t": 1,
+          "phase": "steady",
+          "targetRate": 300,
+          "ok": 175,
+          "errors": 125,
+          "p50": 2621.44,
+          "p99": 3162.11
+        },
+        {
+          "t": 2,
+          "phase": "steady",
+          "targetRate": 300,
+          "ok": 230,
+          "errors": 70,
+          "p50": 1949.7,
+          "p99": 2670.59
+        },
+        {
+          "t": 3,
+          "phase": "steady",
+          "targetRate": 300,
+          "ok": 184,
+          "errors": 116,
+          "p50": 1359.87,
+          "p99": 2244.61
+        },
+        {
+          "t": 4,
+          "phase": "steady",
+          "targetRate": 300,
+          "ok": 300,
+          "errors": 0,
+          "p50": 770.05,
+          "p99": 1269.76
+        },
+        {
+          "t": 5,
+          "phase": "steady",
+          "targetRate": 300,
+          "ok": 300,
+          "errors": 0,
+          "p50": 436.22,
+          "p99": 946.18
+        },
+        {
+          "t": 6,
+          "phase": "steady",
+          "targetRate": 300,
+          "ok": 300,
+          "errors": 0,
+          "p50": 71.17,
+          "p99": 356.35
+        },
+        {
+          "t": 7,
+          "phase": "steady",
+          "targetRate": 300,
+          "ok": 300,
+          "errors": 0,
+          "p50": 44.03,
+          "p99": 182.27
+        },
+        {
+          "t": 8,
+          "phase": "steady",
+          "targetRate": 300,
+          "ok": 300,
+          "errors": 0,
+          "p50": 41.98,
+          "p99": 96.26
+        },
+        {
+          "t": 9,
+          "phase": "steady",
+          "targetRate": 300,
+          "ok": 300,
+          "errors": 0,
+          "p50": 34.05,
+          "p99": 94.21
+        },
+        {
+          "t": 10,
+          "phase": "steady",
+          "targetRate": 300,
+          "ok": 300,
+          "errors": 0,
+          "p50": 31.1,
+          "p99": 74.24
+        },
+        {
+          "t": 11,
+          "phase": "steady",
+          "targetRate": 300,
+          "ok": 300,
+          "errors": 0,
+          "p50": 33.28,
+          "p99": 91.65
+        },
+        {
+          "t": 12,
+          "phase": "steady",
+          "targetRate": 300,
+          "ok": 300,
+          "errors": 0,
+          "p50": 29.82,
+          "p99": 105.98
+        },
+        {
+          "t": 13,
+          "phase": "steady",
+          "targetRate": 300,
+          "ok": 300,
+          "errors": 0,
+          "p50": 34.56,
+          "p99": 91.14
+        },
+        {
+          "t": 14,
+          "phase": "steady",
+          "targetRate": 300,
+          "ok": 300,
+          "errors": 0,
+          "p50": 71.17,
+          "p99": 231.42
+        },
+        {
+          "t": 15,
+          "phase": "steady",
+          "targetRate": 300,
+          "ok": 300,
+          "errors": 0,
+          "p50": 39.68,
+          "p99": 141.31
+        },
+        {
+          "t": 16,
+          "phase": "steady",
+          "targetRate": 300,
+          "ok": 300,
+          "errors": 0,
+          "p50": 76.8,
+          "p99": 201.73
+        },
+        {
+          "t": 17,
+          "phase": "steady",
+          "targetRate": 300,
+          "ok": 300,
+          "errors": 0,
+          "p50": 36.1,
+          "p99": 131.07
+        },
+        {
+          "t": 18,
+          "phase": "steady",
+          "targetRate": 300,
+          "ok": 300,
+          "errors": 0,
+          "p50": 24.7,
+          "p99": 97.28
+        },
+        {
+          "t": 19,
+          "phase": "steady",
+          "targetRate": 300,
+          "ok": 300,
+          "errors": 0,
+          "p50": 33.79,
+          "p99": 113.15
+        },
+        {
+          "t": 20,
+          "phase": "steady",
+          "targetRate": 300,
+          "ok": 300,
+          "errors": 0,
+          "p50": 23.81,
+          "p99": 70.14
+        },
+        {
+          "t": 21,
+          "phase": "steady",
+          "targetRate": 300,
+          "ok": 300,
+          "errors": 0,
+          "p50": 19.97,
+          "p99": 122.88
+        },
+        {
+          "t": 22,
+          "phase": "steady",
+          "targetRate": 300,
+          "ok": 300,
+          "errors": 0,
+          "p50": 12.93,
+          "p99": 56.83
+        },
+        {
+          "t": 23,
+          "phase": "steady",
+          "targetRate": 300,
+          "ok": 300,
+          "errors": 0,
+          "p50": 12.67,
+          "p99": 51.97
+        },
+        {
+          "t": 24,
+          "phase": "steady",
+          "targetRate": 300,
+          "ok": 300,
+          "errors": 0,
+          "p50": 10.18,
+          "p99": 41.98
+        },
+        {
+          "t": 25,
+          "phase": "steady",
+          "targetRate": 300,
+          "ok": 300,
+          "errors": 0,
+          "p50": 16.06,
+          "p99": 63.23
+        },
+        {
+          "t": 26,
+          "phase": "steady",
+          "targetRate": 300,
+          "ok": 300,
+          "errors": 0,
+          "p50": 15.3,
+          "p99": 46.08
+        },
+        {
+          "t": 27,
+          "phase": "steady",
+          "targetRate": 300,
+          "ok": 300,
+          "errors": 0,
+          "p50": 11.58,
+          "p99": 39.17
+        },
+        {
+          "t": 28,
+          "phase": "steady",
+          "targetRate": 300,
+          "ok": 300,
+          "errors": 0,
+          "p50": 8.77,
+          "p99": 49.66
+        },
+        {
+          "t": 29,
+          "phase": "steady",
+          "targetRate": 300,
+          "ok": 300,
+          "errors": 0,
+          "p50": 6.94,
+          "p99": 37.63
+        },
+        {
+          "t": 30,
+          "phase": "steady",
+          "targetRate": 300,
+          "ok": 300,
+          "errors": 0,
+          "p50": 8.13,
+          "p99": 26.62
+        },
+        {
+          "t": 31,
+          "phase": "steady",
+          "targetRate": 300,
+          "ok": 300,
+          "errors": 0,
+          "p50": 7.87,
+          "p99": 29.06
+        },
+        {
+          "t": 32,
+          "phase": "steady",
+          "targetRate": 300,
+          "ok": 300,
+          "errors": 0,
+          "p50": 7.33,
+          "p99": 27.01
+        },
+        {
+          "t": 33,
+          "phase": "steady",
+          "targetRate": 300,
+          "ok": 300,
+          "errors": 0,
+          "p50": 6.08,
+          "p99": 23.55
+        },
+        {
+          "t": 34,
+          "phase": "steady",
+          "targetRate": 300,
+          "ok": 300,
+          "errors": 0,
+          "p50": 6.82,
+          "p99": 21.38
+        },
+        {
+          "t": 35,
+          "phase": "steady",
+          "targetRate": 300,
+          "ok": 300,
+          "errors": 0,
+          "p50": 7.87,
+          "p99": 72.7
+        },
+        {
+          "t": 36,
+          "phase": "steady",
+          "targetRate": 300,
+          "ok": 300,
+          "errors": 0,
+          "p50": 13.5,
+          "p99": 64.77
+        },
+        {
+          "t": 37,
+          "phase": "steady",
+          "targetRate": 300,
+          "ok": 300,
+          "errors": 0,
+          "p50": 8.51,
+          "p99": 46.08
+        },
+        {
+          "t": 38,
+          "phase": "steady",
+          "targetRate": 300,
+          "ok": 300,
+          "errors": 0,
+          "p50": 10.82,
+          "p99": 36.35
+        },
+        {
+          "t": 39,
+          "phase": "steady",
+          "targetRate": 300,
+          "ok": 300,
+          "errors": 0,
+          "p50": 6.94,
+          "p99": 27.26
+        },
+        {
+          "t": 40,
+          "phase": "steady",
+          "targetRate": 300,
+          "ok": 300,
+          "errors": 0,
+          "p50": 6.98,
+          "p99": 30.21
+        },
+        {
+          "t": 41,
+          "phase": "steady",
+          "targetRate": 300,
+          "ok": 300,
+          "errors": 0,
+          "p50": 7.46,
+          "p99": 25.47
+        },
+        {
+          "t": 42,
+          "phase": "steady",
+          "targetRate": 300,
+          "ok": 300,
+          "errors": 0,
+          "p50": 8.38,
+          "p99": 33.28
+        },
+        {
+          "t": 43,
+          "phase": "steady",
+          "targetRate": 300,
+          "ok": 300,
+          "errors": 0,
+          "p50": 8.45,
+          "p99": 28.54
+        },
+        {
+          "t": 44,
+          "phase": "steady",
+          "targetRate": 300,
+          "ok": 300,
+          "errors": 0,
+          "p50": 7.68,
+          "p99": 63.49
+        },
+        {
+          "t": 45,
+          "phase": "steady",
+          "targetRate": 300,
+          "ok": 300,
+          "errors": 0,
+          "p50": 7.2,
+          "p99": 35.58
+        },
+        {
+          "t": 46,
+          "phase": "steady",
+          "targetRate": 300,
+          "ok": 300,
+          "errors": 0,
+          "p50": 7.71,
+          "p99": 29.18
+        },
+        {
+          "t": 47,
+          "phase": "steady",
+          "targetRate": 300,
+          "ok": 300,
+          "errors": 0,
+          "p50": 10.5,
+          "p99": 39.94
+        },
+        {
+          "t": 48,
+          "phase": "steady",
+          "targetRate": 300,
+          "ok": 300,
+          "errors": 0,
+          "p50": 7.14,
+          "p99": 24.45
+        },
+        {
+          "t": 49,
+          "phase": "steady",
+          "targetRate": 300,
+          "ok": 300,
+          "errors": 0,
+          "p50": 10.88,
+          "p99": 79.87
+        },
+        {
+          "t": 50,
+          "phase": "steady",
+          "targetRate": 300,
+          "ok": 300,
+          "errors": 0,
+          "p50": 9.09,
+          "p99": 53.76
+        },
+        {
+          "t": 51,
+          "phase": "steady",
+          "targetRate": 300,
+          "ok": 300,
+          "errors": 0,
+          "p50": 7.81,
+          "p99": 38.14
+        },
+        {
+          "t": 52,
+          "phase": "steady",
+          "targetRate": 300,
+          "ok": 300,
+          "errors": 0,
+          "p50": 7.78,
+          "p99": 41.73
+        },
+        {
+          "t": 53,
+          "phase": "steady",
+          "targetRate": 300,
+          "ok": 300,
+          "errors": 0,
+          "p50": 5.98,
+          "p99": 23.04
+        },
+        {
+          "t": 54,
+          "phase": "steady",
+          "targetRate": 300,
+          "ok": 300,
+          "errors": 0,
+          "p50": 6.18,
+          "p99": 23.3
+        },
+        {
+          "t": 55,
+          "phase": "steady",
+          "targetRate": 300,
+          "ok": 300,
+          "errors": 0,
+          "p50": 6.75,
+          "p99": 23.04
+        },
+        {
+          "t": 56,
+          "phase": "steady",
+          "targetRate": 300,
+          "ok": 300,
+          "errors": 0,
+          "p50": 7.36,
+          "p99": 25.6
+        },
+        {
+          "t": 57,
+          "phase": "steady",
+          "targetRate": 300,
+          "ok": 300,
+          "errors": 0,
+          "p50": 7.84,
+          "p99": 37.63
+        },
+        {
+          "t": 58,
+          "phase": "steady",
+          "targetRate": 300,
+          "ok": 300,
+          "errors": 0,
+          "p50": 8.06,
+          "p99": 35.58
+        },
+        {
+          "t": 59,
+          "phase": "steady",
+          "targetRate": 300,
+          "ok": 300,
+          "errors": 0,
+          "p50": 6.94,
+          "p99": 37.12
+        }
+      ],
+      "extra": {
+        "generatorCpuCores": 0.19,
+        "feedDiagnostics": {
+          "sampled": 1761,
+          "cacheHitRatio": 0.4815,
+          "rankingFallbackRatio": 0.0863,
+          "degradedRatio": 0.0863,
+          "avgPushCandidates": 15.7,
+          "avgPullCandidates": 13.1,
+          "avgServerTotalMs": 123.99,
+          "avgCandidateMs": 55.73,
+          "avgCelebrityMergeMs": 0.4,
+          "avgHydrateMs": 23.57,
+          "avgRankMs": 6.86,
+          "strategies": {
+            "Hybrid/chronological": 152,
+            "Hybrid/weighted": 1609
+          }
+        },
+        "containerCpu": [
+          {
+            "container": "feed-api",
+            "meanCpuPct": 125.3,
+            "peakCpuPct": 163.2,
+            "lastMem": "150.8MiB"
+          },
+          {
+            "container": "cassandra",
+            "meanCpuPct": 92.8,
+            "peakCpuPct": 116.9,
+            "lastMem": "2.535GiB"
+          },
+          {
+            "container": "gateway",
+            "meanCpuPct": 24.7,
+            "peakCpuPct": 28.5,
+            "lastMem": "213.4MiB"
+          },
+          {
+            "container": "ranking-grpc",
+            "meanCpuPct": 18.3,
+            "peakCpuPct": 24.3,
+            "lastMem": "99.57MiB"
+          },
+          {
+            "container": "social-api",
+            "meanCpuPct": 8.4,
+            "peakCpuPct": 18.4,
+            "lastMem": "88.55MiB"
+          },
+          {
+            "container": "redis",
+            "meanCpuPct": 8,
+            "peakCpuPct": 10.7,
+            "lastMem": "125.3MiB"
+          },
+          {
+            "container": "rabbitmq",
+            "meanCpuPct": 4.5,
+            "peakCpuPct": 30.1,
+            "lastMem": "110.6MiB"
+          },
+          {
+            "container": "upload-api",
+            "meanCpuPct": 1.4,
+            "peakCpuPct": 4.1,
+            "lastMem": "157.4MiB"
+          },
+          {
+            "container": "media-worker",
+            "meanCpuPct": 1.2,
+            "peakCpuPct": 3.9,
+            "lastMem": "90.05MiB"
+          },
+          {
+            "container": "maintenance-worker",
+            "meanCpuPct": 1.2,
+            "peakCpuPct": 4,
+            "lastMem": "158.9MiB"
+          },
+          {
+            "container": "notifications-api",
+            "meanCpuPct": 1.2,
+            "peakCpuPct": 3.9,
+            "lastMem": "126MiB"
+          },
+          {
+            "container": "identity-api",
+            "meanCpuPct": 1.1,
+            "peakCpuPct": 3.6,
+            "lastMem": "119.1MiB"
+          },
+          {
+            "container": "postgres",
+            "meanCpuPct": 1,
+            "peakCpuPct": 3.6,
+            "lastMem": "59.01MiB"
+          },
+          {
+            "container": "objectstore",
+            "meanCpuPct": 0.9,
+            "peakCpuPct": 2.4,
+            "lastMem": "40.23MiB"
+          },
+          {
+            "container": "fanout-worker",
+            "meanCpuPct": 0.8,
+            "peakCpuPct": 4,
+            "lastMem": "142.8MiB"
+          },
+          {
+            "container": "web",
+            "meanCpuPct": 0,
+            "peakCpuPct": 0,
+            "lastMem": "4.301MiB"
+          },
+          {
+            "container": "cdn",
+            "meanCpuPct": 0,
+            "peakCpuPct": 0,
+            "lastMem": "7.457MiB"
+          }
+        ],
+        "feedConfig": {
+          "strategy": "Hybrid",
+          "visibility": "Strict",
+          "rankingEnabled": true,
+          "rankingCircuitOpen": false,
+          "redisCircuit": "closed",
+          "celebrityCount": 3,
+          "celebrityDirectoryRefreshed": "2026-12-12T01:51:26.0773871\u002B00:00"
+        },
+        "cold": true,
+        "queues": {
+          "media.processing.dlq": 5
+        },
+        "fanoutRowsWrittenDuringRun": 0
+      }
+    }
+  }
+}

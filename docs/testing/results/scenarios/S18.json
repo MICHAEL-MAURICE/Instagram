@@ -1,0 +1,19 @@
+{
+  "id": "S18",
+  "title": "Attempt to access another user\u0027s upload session",
+  "status": "Passed",
+  "error": null,
+  "executedAtUtc": "2026-12-12T11:53:42.9231718+00:00",
+  "durationSeconds": 0.9,
+  "measurements": {
+    "attackerStatusCodes": {
+      "status": 404,
+      "putChunk": 404,
+      "complete": 404,
+      "cancel": 404,
+      "anonymousStatus": 401,
+      "mediaStatus": 404
+    }
+  },
+  "notes": []
+}

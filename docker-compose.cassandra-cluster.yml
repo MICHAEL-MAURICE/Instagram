@@ -1,0 +1,36 @@
+# Standalone 3-node Cassandra cluster (one DC, RF=3) for node-failure experiments (scenario S14).
+# Runs as its own compose project so it does not disturb the main stack:
+#   docker compose -p ig-cassandra-cluster -f docker-compose.cassandra-cluster.yml up -d
+#   docker compose -p ig-cassandra-cluster -f docker-compose.cassandra-cluster.yml down -v
+# Nodes bootstrap one after another (Cassandra requires serialized joins). Heaps are small (768 MB) so the
+# cluster fits next to the main stack on a 16 GB machine; this is a correctness experiment, not a benchmark.
+x-node: &node
+  image: cassandra:5.0
+  environment: &env
+    CASSANDRA_CLUSTER_NAME: ig-cluster
+    CASSANDRA_DC: dc1
+    CASSANDRA_RACK: rack1
+    CASSANDRA_ENDPOINT_SNITCH: GossipingPropertyFileSnitch
+    CASSANDRA_SEEDS: cass1
+    MAX_HEAP_SIZE: 768M
+    HEAP_NEWSIZE: 128M
+    JVM_OPTS: "-Dcassandra.skip_wait_for_gossip_to_settle=0 -Dcassandra.initial_token_allocation_check=false"
+  healthcheck:
+    test: ["CMD-SHELL", "nodetool status | grep -E '^UN' | grep -q $$(hostname -i)"]
+    interval: 10s
+    timeout: 10s
+    retries: 60
+    start_period: 60s
+
+services:
+  cass1:
+    <<: *node
+    hostname: cass1
+  cass2:
+    <<: *node
+    hostname: cass2
+    depends_on: { cass1: { condition: service_healthy } }
+  cass3:
+    <<: *node
+    hostname: cass3
+    depends_on: { cass2: { condition: service_healthy } }

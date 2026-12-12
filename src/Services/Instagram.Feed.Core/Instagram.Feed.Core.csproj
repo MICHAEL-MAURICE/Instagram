@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>Pure feed-domain logic: strategies, candidate merging, cursors, celebrity classification and ranking. No I/O.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\BuildingBlocks\Instagram.Contracts\Instagram.Contracts.csproj" />
+  </ItemGroup>
+</Project>

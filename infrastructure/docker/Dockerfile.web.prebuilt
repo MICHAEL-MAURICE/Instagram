@@ -1,0 +1,4 @@
+FROM nginx:1.27-alpine
+ARG PUBLISH_DIR
+COPY infrastructure/nginx/web.conf /etc/nginx/conf.d/default.conf
+COPY ${PUBLISH_DIR}/wwwroot/ /usr/share/nginx/html/

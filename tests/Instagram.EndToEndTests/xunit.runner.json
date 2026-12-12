@@ -1,0 +1,1 @@
+{ "parallelizeTestCollections": false, "parallelizeAssembly": false, "maxParallelThreads": 1, "diagnosticMessages": false }

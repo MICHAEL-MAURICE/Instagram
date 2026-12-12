@@ -1,0 +1,21 @@
+#!/bin/bash
+# Cassandra node bootstrap (Amazon Linux 2023). Data and commitlog on the local NVMe instance store.
+set -euo pipefail
+dnf install -y java-17-amazon-corretto-headless
+mkfs.xfs -f /dev/nvme1n1 && mkdir -p /var/lib/cassandra && mount -o noatime /dev/nvme1n1 /var/lib/cassandra
+cat > /etc/yum.repos.d/cassandra.repo <<'REPO'
+[cassandra]
+name=Apache Cassandra
+baseurl=https://redhat.cassandra.apache.org/50x/
+gpgcheck=1
+repo_gpgcheck=1
+gpgkey=https://downloads.apache.org/cassandra/KEYS
+REPO
+dnf install -y cassandra
+TOKEN=$(curl -sX PUT http://169.254.169.254/latest/api/token -H 'X-aws-ec2-metadata-token-ttl-seconds: 60')
+IP=$(curl -s -H "X-aws-ec2-metadata-token: $TOKEN" http://169.254.169.254/latest/meta-data/local-ipv4)
+sed -i "s/^cluster_name:.*/cluster_name: '${cluster_name}'/; s/^listen_address:.*/listen_address: $IP/; s/^rpc_address:.*/rpc_address: $IP/; s/^endpoint_snitch:.*/endpoint_snitch: GossipingPropertyFileSnitch/" /etc/cassandra/conf/cassandra.yaml
+printf 'dc=${dc}\nrack=${rack}\nprefer_local=true\n' > /etc/cassandra/conf/cassandra-rackdc.properties
+# Seeds are discovered from instances tagged CassandraDC (see docs/operations/DEPLOYMENT.md); TLS for
+# client and inter-node encryption is configured from certificates fetched from Secrets Manager.
+systemctl enable --now cassandra

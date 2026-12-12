@@ -1,0 +1,8 @@
+# Copy to terraform.tfvars. Never commit real account ids, certificates or secrets.
+project          = "instagram-ds"
+environment      = "staging"
+primary_region   = "us-east-1"
+secondary_region = "eu-west-1"
+container_registry = "123456789012.dkr.ecr.us-east-1.amazonaws.com/instagram"
+image_tag        = "v0.1.0"
+hosted_zone_id   = ""

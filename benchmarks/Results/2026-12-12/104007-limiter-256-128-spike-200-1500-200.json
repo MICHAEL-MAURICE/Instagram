@@ -1,0 +1,1246 @@
+{
+  "label": "limiter-256-128-spike-200-1500-200",
+  "environment": {
+    "timestampUtc": "2026-12-12T10:40:07.0304334+00:00",
+    "host": "single VM (all services, datastores and the load generator share it)",
+    "logicalCpus": 4,
+    "cpuModel": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+    "memory": "16473228 kB",
+    "os": "Ubuntu 24.04.5 LTS",
+    "dotnet": ".NET 10.0.16",
+    "docker": "29.9.3",
+    "gitCommit": "8b7788c",
+    "serverGc": true,
+    "composeImages": [
+      {
+        "ID": "sha256:5d56912239b90c416e27e3a8efcb57ebfd623d9d1d269b94cc113ecb26abfd17",
+        "ContainerName": "instagram-upload-api-1",
+        "Repository": "instagram/upload-api",
+        "Tag": "dev",
+        "Platform": "linux/amd64",
+        "Size": 372672869,
+        "Created": "2026-12-12T00:26:02.077377199Z",
+        "LastTagTime": "2026-12-12T00:26:02.780279142Z"
+      },
+      {
+        "ID": "sha256:776c1536c88671c631fd0f8308fd7feaa5d069804777ad7338c7863aa92b9f90",
+        "ContainerName": "instagram-notifications-api-1",
+        "Repository": "instagram/notifications-api",
+        "Tag": "dev",
+        "Platform": "linux/amd64",
+        "Size": 374347954,
+        "Created": "2026-12-12T00:26:21.622055764Z",
+        "LastTagTime": "2026-12-12T00:26:22.418347869Z"
+      },
+      {
+        "ID": "sha256:61f5919b9aae0d8fa40fef924bf64d84d6257fc1c15d345646919257967946f5",
+        "ContainerName": "instagram-ranking-grpc-1",
+        "Repository": "instagram/ranking-grpc",
+        "Tag": "dev",
+        "Platform": "linux/amd64",
+        "Size": 375266976,
+        "Created": "2026-12-12T00:26:17.092692263Z",
+        "LastTagTime": "2026-12-12T00:26:17.847082135Z"
+      },
+      {
+        "ID": "sha256:69bd3c4d8d79b74723bfd68c9fbd9085155d4d4b44a5a136d87502f3075cc68c",
+        "ContainerName": "instagram-objectstore-1",
+        "Repository": "rustfs/rustfs",
+        "Tag": "latest",
+        "Platform": "linux/amd64",
+        "Size": 500963312,
+        "Created": "2026-11-26T11:58:41.540625681Z",
+        "LastTagTime": "2026-12-11T23:57:18.030937685Z"
+      },
+      {
+        "ID": "sha256:69bacad2d537e24ac7f3e54cf875c3f0c2e8a985a40db3f63d27ab777748cd67",
+        "ContainerName": "instagram-postgres-1",
+        "Repository": "postgres",
+        "Tag": "17-alpine",
+        "Platform": "linux/amd64",
+        "Size": 438696645,
+        "Created": "2026-12-08T01:21:51.579206933Z",
+        "LastTagTime": "2026-12-11T23:17:33.606395142Z"
+      },
+      {
+        "ID": "sha256:fb5ef19948382cde225dd12d55b9b19e9465ef2a929be3648598e1381ea2e9da",
+        "ContainerName": "instagram-maintenance-worker-1",
+        "Repository": "instagram/maintenance-worker",
+        "Tag": "dev",
+        "Platform": "linux/amd64",
+        "Size": 374891325,
+        "Created": "2026-12-12T00:26:58.122888257Z",
+        "LastTagTime": "2026-12-12T00:26:58.903236257Z"
+      },
+      {
+        "ID": "sha256:7b3838c072128cd7900bfaec7b1fa84b8e150b2b5df718ab37f147298b11a921",
+        "ContainerName": "instagram-social-api-1",
+        "Repository": "instagram/social-api",
+        "Tag": "dev",
+        "Platform": "linux/amd64",
+        "Size": 373622303,
+        "Created": "2026-12-12T00:56:29.169044142Z",
+        "LastTagTime": "2026-12-12T00:56:30.027745499Z"
+      },
+      {
+        "ID": "sha256:5d53e1d9872ea436d2cd3542a66c3ceb9419e353b12f869b95ff5a83c9683510",
+        "ContainerName": "instagram-feed-api-1",
+        "Repository": "instagram/feed-api",
+        "Tag": "dev",
+        "Platform": "linux/amd64",
+        "Size": 375055266,
+        "Created": "2026-12-12T10:16:01.500942899Z",
+        "LastTagTime": "2026-12-12T10:16:02.436536146Z"
+      },
+      {
+        "ID": "sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe",
+        "ContainerName": "instagram-redis-1",
+        "Repository": "redis",
+        "Tag": "7-alpine",
+        "Platform": "linux/amd64",
+        "Size": 57976413,
+        "Created": "2026-11-09T20:09:32.419853068Z",
+        "LastTagTime": "2026-12-11T23:14:25.424684569Z"
+      },
+      {
+        "ID": "sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10",
+        "ContainerName": "instagram-cdn-1",
+        "Repository": "nginx",
+        "Tag": "1.27-alpine",
+        "Platform": "linux/amd64",
+        "Size": 73574743,
+        "Created": "2025-04-16T14:50:31Z",
+        "LastTagTime": "2026-12-11T23:17:37.754041867Z"
+      },
+      {
+        "ID": "sha256:5f0351d5ab64a4ce9ab0a1a7e6a5483551cfaf794095c13ab57cf84450b9a7bd",
+        "ContainerName": "instagram-gateway-1",
+        "Repository": "instagram/gateway",
+        "Tag": "dev",
+        "Platform": "linux/amd64",
+        "Size": 370081240,
+        "Created": "2026-12-12T00:25:53.676372661Z",
+        "LastTagTime": "2026-12-12T00:25:54.34416435Z"
+      },
+      {
+        "ID": "sha256:405685a673ff9cfd7fbbe914866a893c7769ecdcc873dad955c3182b7a065926",
+        "ContainerName": "instagram-identity-api-1",
+        "Repository": "instagram/identity-api",
+        "Tag": "dev",
+        "Platform": "linux/amd64",
+        "Size": 372813232,
+        "Created": "2026-12-12T01:21:55.372170736Z",
+        "LastTagTime": "2026-12-12T01:21:56.074133089Z"
+      },
+      {
+        "ID": "sha256:e95eadca1600eac4a0de42346a618dc80ccc9582e88c06c43ba4fb2885a0e897",
+        "ContainerName": "instagram-web-1",
+        "Repository": "instagram/web",
+        "Tag": "dev",
+        "Platform": "linux/amd64",
+        "Size": 95451800,
+        "Created": "2026-12-12T00:27:12.62396314Z",
+        "LastTagTime": "2026-12-12T00:27:13.139624551Z"
+      },
+      {
+        "ID": "sha256:2f273c245a9252da83fae68a926036c4ed7988c69a847c7b6e73e8f802eada31",
+        "ContainerName": "instagram-cassandra-1",
+        "Repository": "cassandra",
+        "Tag": "5.0",
+        "Platform": "linux/amd64",
+        "Size": 538564708,
+        "Created": "2026-12-02T05:28:52.707357861Z",
+        "LastTagTime": "2026-12-11T23:17:42.714149354Z"
+      },
+      {
+        "ID": "sha256:0529c64ff0499cebc4d1cfdbcb95caaf5f9694f83c7f183a3fe24c6330839cb0",
+        "ContainerName": "instagram-fanout-worker-1",
+        "Repository": "instagram/fanout-worker",
+        "Tag": "dev",
+        "Platform": "linux/amd64",
+        "Size": 373523823,
+        "Created": "2026-12-12T00:26:25.775979979Z",
+        "LastTagTime": "2026-12-12T00:26:26.515850012Z"
+      },
+      {
+        "ID": "sha256:c4eba96a29808221589fd10fc994d6ac1d7cefdb7575324ff4cea165b27e2b69",
+        "ContainerName": "instagram-media-worker-1",
+        "Repository": "instagram/media-worker",
+        "Tag": "dev",
+        "Platform": "linux/amd64",
+        "Size": 1565875189,
+        "Created": "2026-12-12T00:26:32.827346678Z",
+        "LastTagTime": "2026-12-12T00:26:50.170341801Z"
+      },
+      {
+        "ID": "sha256:e9c134e8b52728c318298028ece105cee663df795de370155869843fcdd04a1a",
+        "ContainerName": "instagram-rabbitmq-1",
+        "Repository": "rabbitmq",
+        "Tag": "4-management-alpine",
+        "Platform": "linux/amd64",
+        "Size": 290525781,
+        "Created": "2026-12-09T21:35:13.225424229Z",
+        "LastTagTime": "2026-12-11T23:17:42.203674072Z"
+      }
+    ]
+  },
+  "payload": {
+    "command": "run --scenario feed --rate 200 --duration 90 --spike 1500,30,15 --no-warmup --label limiter-256-128-spike-200-1500-200",
+    "target": "http://localhost:8080",
+    "seed": {
+      "runId": "lt12120048",
+      "users": 10000,
+      "physicalEdges": 497933,
+      "phantomEdges": 125482,
+      "logicalUsers": 135482,
+      "posts": 20024,
+      "pushRows": 1192010,
+      "celebrities": [
+        {
+          "id": "01a267b8-fb19-700b-b306-452cf9b9ea23",
+          "followers": 50000
+        },
+        {
+          "id": "01a267b8-fb19-7bd6-b788-b79cce4b5c31",
+          "followers": 50000
+        },
+        {
+          "id": "01a267b8-fb19-71cd-9b3b-00ac5f6ef068",
+          "followers": 50000
+        }
+      ],
+      "options": {
+        "users": 10000,
+        "zipfS": 1.1,
+        "meanFollows": 50,
+        "celebrities": 3,
+        "celebrityFollowers": 50000,
+        "markCelebrities": true,
+        "postsPerUser": 2,
+        "celebrityPosts": 10,
+        "pushCelebrityRows": true,
+        "mediaId": null,
+        "parallelism": 128,
+        "seed": 42,
+        "prefix": "lt"
+      }
+    },
+    "result": {
+      "scenario": "feed",
+      "label": "limiter-256-128-spike-200-1500-200",
+      "phases": [
+        {
+          "rate": 200,
+          "duration": "00:00:30",
+          "label": "base"
+        },
+        {
+          "rate": 1500,
+          "duration": "00:00:15",
+          "label": "spike"
+        },
+        {
+          "rate": 200,
+          "duration": "00:00:45",
+          "label": "recovery"
+        }
+      ],
+      "durationSeconds": 90,
+      "offered": 37500,
+      "completed": 37500,
+      "ok": 25610,
+      "errors": 11890,
+      "droppedByGenerator": 0,
+      "targetRps": 416.7,
+      "achievedRps": 416.7,
+      "okRps": 284.6,
+      "errorRate": 0.31707,
+      "latency": {
+        "p50": 25.22,
+        "p90": 682.5,
+        "p95": 770.56,
+        "p99": 956.93,
+        "p999": 1116.16,
+        "max": 1166.34,
+        "mean": 248.6758550566185,
+        "count": 25610
+      },
+      "serviceTime": {
+        "p50": 24.78,
+        "p90": 681.98,
+        "p95": 770.05,
+        "p99": 955.9,
+        "p999": 1117.18,
+        "max": 1165.31,
+        "mean": 248.24871292463882,
+        "count": 25610
+      },
+      "statusCodes": {
+        "200": 25610,
+        "503": 11890
+      },
+      "perOperation": {
+        "feed": {
+          "p50": 25.22,
+          "p90": 682.5,
+          "p95": 770.56,
+          "p99": 956.93,
+          "p999": 1116.16,
+          "max": 1166.34,
+          "mean": 248.6758550566185,
+          "count": 25610
+        }
+      },
+      "timeline": [
+        {
+          "t": 0,
+          "phase": "base",
+          "targetRate": 200,
+          "ok": 200,
+          "errors": 0,
+          "p50": 15.36,
+          "p99": 119.3
+        },
+        {
+          "t": 1,
+          "phase": "base",
+          "targetRate": 200,
+          "ok": 200,
+          "errors": 0,
+          "p50": 17.41,
+          "p99": 63.74
+        },
+        {
+          "t": 2,
+          "phase": "base",
+          "targetRate": 200,
+          "ok": 200,
+          "errors": 0,
+          "p50": 14.14,
+          "p99": 99.84
+        },
+        {
+          "t": 3,
+          "phase": "base",
+          "targetRate": 200,
+          "ok": 200,
+          "errors": 0,
+          "p50": 10.88,
+          "p99": 46.85
+        },
+        {
+          "t": 4,
+          "phase": "base",
+          "targetRate": 200,
+          "ok": 200,
+          "errors": 0,
+          "p50": 10.62,
+          "p99": 40.45
+        },
+        {
+          "t": 5,
+          "phase": "base",
+          "targetRate": 200,
+          "ok": 200,
+          "errors": 0,
+          "p50": 9.34,
+          "p99": 17.02
+        },
+        {
+          "t": 6,
+          "phase": "base",
+          "targetRate": 200,
+          "ok": 200,
+          "errors": 0,
+          "p50": 10.94,
+          "p99": 23.04
+        },
+        {
+          "t": 7,
+          "phase": "base",
+          "targetRate": 200,
+          "ok": 200,
+          "errors": 0,
+          "p50": 17.66,
+          "p99": 101.38
+        },
+        {
+          "t": 8,
+          "phase": "base",
+          "targetRate": 200,
+          "ok": 200,
+          "errors": 0,
+          "p50": 16.64,
+          "p99": 55.3
+        },
+        {
+          "t": 9,
+          "phase": "base",
+          "targetRate": 200,
+          "ok": 200,
+          "errors": 0,
+          "p50": 12.29,
+          "p99": 38.91
+        },
+        {
+          "t": 10,
+          "phase": "base",
+          "targetRate": 200,
+          "ok": 200,
+          "errors": 0,
+          "p50": 10.94,
+          "p99": 31.62
+        },
+        {
+          "t": 11,
+          "phase": "base",
+          "targetRate": 200,
+          "ok": 200,
+          "errors": 0,
+          "p50": 13.82,
+          "p99": 28.03
+        },
+        {
+          "t": 12,
+          "phase": "base",
+          "targetRate": 200,
+          "ok": 200,
+          "errors": 0,
+          "p50": 12.1,
+          "p99": 33.28
+        },
+        {
+          "t": 13,
+          "phase": "base",
+          "targetRate": 200,
+          "ok": 200,
+          "errors": 0,
+          "p50": 11.84,
+          "p99": 44.29
+        },
+        {
+          "t": 14,
+          "phase": "base",
+          "targetRate": 200,
+          "ok": 200,
+          "errors": 0,
+          "p50": 15.81,
+          "p99": 46.59
+        },
+        {
+          "t": 15,
+          "phase": "base",
+          "targetRate": 200,
+          "ok": 200,
+          "errors": 0,
+          "p50": 10.43,
+          "p99": 40.45
+        },
+        {
+          "t": 16,
+          "phase": "base",
+          "targetRate": 200,
+          "ok": 200,
+          "errors": 0,
+          "p50": 11.52,
+          "p99": 34.56
+        },
+        {
+          "t": 17,
+          "phase": "base",
+          "targetRate": 200,
+          "ok": 200,
+          "errors": 0,
+          "p50": 9.54,
+          "p99": 18.94
+        },
+        {
+          "t": 18,
+          "phase": "base",
+          "targetRate": 200,
+          "ok": 200,
+          "errors": 0,
+          "p50": 11.58,
+          "p99": 55.81
+        },
+        {
+          "t": 19,
+          "phase": "base",
+          "targetRate": 200,
+          "ok": 200,
+          "errors": 0,
+          "p50": 15.94,
+          "p99": 49.15
+        },
+        {
+          "t": 20,
+          "phase": "base",
+          "targetRate": 200,
+          "ok": 200,
+          "errors": 0,
+          "p50": 7.87,
+          "p99": 16.32
+        },
+        {
+          "t": 21,
+          "phase": "base",
+          "targetRate": 200,
+          "ok": 200,
+          "errors": 0,
+          "p50": 12.29,
+          "p99": 67.58
+        },
+        {
+          "t": 22,
+          "phase": "base",
+          "targetRate": 200,
+          "ok": 200,
+          "errors": 0,
+          "p50": 8.96,
+          "p99": 31.36
+        },
+        {
+          "t": 23,
+          "phase": "base",
+          "targetRate": 200,
+          "ok": 200,
+          "errors": 0,
+          "p50": 21.63,
+          "p99": 83.46
+        },
+        {
+          "t": 24,
+          "phase": "base",
+          "targetRate": 200,
+          "ok": 200,
+          "errors": 0,
+          "p50": 11.01,
+          "p99": 33.53
+        },
+        {
+          "t": 25,
+          "phase": "base",
+          "targetRate": 200,
+          "ok": 200,
+          "errors": 0,
+          "p50": 8.9,
+          "p99": 17.28
+        },
+        {
+          "t": 26,
+          "phase": "base",
+          "targetRate": 200,
+          "ok": 200,
+          "errors": 0,
+          "p50": 10.62,
+          "p99": 24.7
+        },
+        {
+          "t": 27,
+          "phase": "base",
+          "targetRate": 200,
+          "ok": 200,
+          "errors": 0,
+          "p50": 9.79,
+          "p99": 22.53
+        },
+        {
+          "t": 28,
+          "phase": "base",
+          "targetRate": 200,
+          "ok": 200,
+          "errors": 0,
+          "p50": 10.37,
+          "p99": 56.83
+        },
+        {
+          "t": 29,
+          "phase": "base",
+          "targetRate": 200,
+          "ok": 200,
+          "errors": 0,
+          "p50": 13.95,
+          "p99": 51.71
+        },
+        {
+          "t": 30,
+          "phase": "spike",
+          "targetRate": 1500,
+          "ok": 867,
+          "errors": 633,
+          "p50": 704.51,
+          "p99": 1073.15
+        },
+        {
+          "t": 31,
+          "phase": "spike",
+          "targetRate": 1500,
+          "ok": 537,
+          "errors": 963,
+          "p50": 497.66,
+          "p99": 901.12
+        },
+        {
+          "t": 32,
+          "phase": "spike",
+          "targetRate": 1500,
+          "ok": 830,
+          "errors": 670,
+          "p50": 477.18,
+          "p99": 708.61
+        },
+        {
+          "t": 33,
+          "phase": "spike",
+          "targetRate": 1500,
+          "ok": 808,
+          "errors": 692,
+          "p50": 516.1,
+          "p99": 987.14
+        },
+        {
+          "t": 34,
+          "phase": "spike",
+          "targetRate": 1500,
+          "ok": 582,
+          "errors": 918,
+          "p50": 798.72,
+          "p99": 1155.07
+        },
+        {
+          "t": 35,
+          "phase": "spike",
+          "targetRate": 1500,
+          "ok": 671,
+          "errors": 829,
+          "p50": 501.76,
+          "p99": 749.57
+        },
+        {
+          "t": 36,
+          "phase": "spike",
+          "targetRate": 1500,
+          "ok": 802,
+          "errors": 698,
+          "p50": 497.66,
+          "p99": 696.32
+        },
+        {
+          "t": 37,
+          "phase": "spike",
+          "targetRate": 1500,
+          "ok": 869,
+          "errors": 631,
+          "p50": 479.23,
+          "p99": 823.3
+        },
+        {
+          "t": 38,
+          "phase": "spike",
+          "targetRate": 1500,
+          "ok": 569,
+          "errors": 931,
+          "p50": 630.78,
+          "p99": 901.12
+        },
+        {
+          "t": 39,
+          "phase": "spike",
+          "targetRate": 1500,
+          "ok": 704,
+          "errors": 796,
+          "p50": 659.46,
+          "p99": 905.22
+        },
+        {
+          "t": 40,
+          "phase": "spike",
+          "targetRate": 1500,
+          "ok": 658,
+          "errors": 842,
+          "p50": 495.62,
+          "p99": 770.05
+        },
+        {
+          "t": 41,
+          "phase": "spike",
+          "targetRate": 1500,
+          "ok": 937,
+          "errors": 563,
+          "p50": 440.32,
+          "p99": 753.66
+        },
+        {
+          "t": 42,
+          "phase": "spike",
+          "targetRate": 1500,
+          "ok": 641,
+          "errors": 859,
+          "p50": 622.59,
+          "p99": 864.26
+        },
+        {
+          "t": 43,
+          "phase": "spike",
+          "targetRate": 1500,
+          "ok": 620,
+          "errors": 880,
+          "p50": 659.46,
+          "p99": 1024
+        },
+        {
+          "t": 44,
+          "phase": "spike",
+          "targetRate": 1500,
+          "ok": 518,
+          "errors": 982,
+          "p50": 684.03,
+          "p99": 1019.9
+        },
+        {
+          "t": 45,
+          "phase": "recovery",
+          "targetRate": 200,
+          "ok": 197,
+          "errors": 3,
+          "p50": 39.94,
+          "p99": 382.98
+        },
+        {
+          "t": 46,
+          "phase": "recovery",
+          "targetRate": 200,
+          "ok": 200,
+          "errors": 0,
+          "p50": 11.9,
+          "p99": 29.06
+        },
+        {
+          "t": 47,
+          "phase": "recovery",
+          "targetRate": 200,
+          "ok": 200,
+          "errors": 0,
+          "p50": 9.66,
+          "p99": 21.63
+        },
+        {
+          "t": 48,
+          "phase": "recovery",
+          "targetRate": 200,
+          "ok": 200,
+          "errors": 0,
+          "p50": 11.01,
+          "p99": 49.66
+        },
+        {
+          "t": 49,
+          "phase": "recovery",
+          "targetRate": 200,
+          "ok": 200,
+          "errors": 0,
+          "p50": 13.25,
+          "p99": 42.75
+        },
+        {
+          "t": 50,
+          "phase": "recovery",
+          "targetRate": 200,
+          "ok": 200,
+          "errors": 0,
+          "p50": 12.93,
+          "p99": 45.57
+        },
+        {
+          "t": 51,
+          "phase": "recovery",
+          "targetRate": 200,
+          "ok": 200,
+          "errors": 0,
+          "p50": 9.73,
+          "p99": 28.54
+        },
+        {
+          "t": 52,
+          "phase": "recovery",
+          "targetRate": 200,
+          "ok": 200,
+          "errors": 0,
+          "p50": 9.22,
+          "p99": 23.04
+        },
+        {
+          "t": 53,
+          "phase": "recovery",
+          "targetRate": 200,
+          "ok": 200,
+          "errors": 0,
+          "p50": 10.69,
+          "p99": 35.33
+        },
+        {
+          "t": 54,
+          "phase": "recovery",
+          "targetRate": 200,
+          "ok": 200,
+          "errors": 0,
+          "p50": 12.67,
+          "p99": 40.96
+        },
+        {
+          "t": 55,
+          "phase": "recovery",
+          "targetRate": 200,
+          "ok": 200,
+          "errors": 0,
+          "p50": 17.92,
+          "p99": 76.8
+        },
+        {
+          "t": 56,
+          "phase": "recovery",
+          "targetRate": 200,
+          "ok": 200,
+          "errors": 0,
+          "p50": 11.01,
+          "p99": 28.16
+        },
+        {
+          "t": 57,
+          "phase": "recovery",
+          "targetRate": 200,
+          "ok": 200,
+          "errors": 0,
+          "p50": 13.31,
+          "p99": 59.65
+        },
+        {
+          "t": 58,
+          "phase": "recovery",
+          "targetRate": 200,
+          "ok": 200,
+          "errors": 0,
+          "p50": 10.94,
+          "p99": 41.22
+        },
+        {
+          "t": 59,
+          "phase": "recovery",
+          "targetRate": 200,
+          "ok": 200,
+          "errors": 0,
+          "p50": 14.66,
+          "p99": 43.26
+        },
+        {
+          "t": 60,
+          "phase": "recovery",
+          "targetRate": 200,
+          "ok": 200,
+          "errors": 0,
+          "p50": 11.71,
+          "p99": 70.14
+        },
+        {
+          "t": 61,
+          "phase": "recovery",
+          "targetRate": 200,
+          "ok": 200,
+          "errors": 0,
+          "p50": 11.01,
+          "p99": 24.83
+        },
+        {
+          "t": 62,
+          "phase": "recovery",
+          "targetRate": 200,
+          "ok": 200,
+          "errors": 0,
+          "p50": 11.39,
+          "p99": 38.91
+        },
+        {
+          "t": 63,
+          "phase": "recovery",
+          "targetRate": 200,
+          "ok": 200,
+          "errors": 0,
+          "p50": 10.18,
+          "p99": 24.45
+        },
+        {
+          "t": 64,
+          "phase": "recovery",
+          "targetRate": 200,
+          "ok": 200,
+          "errors": 0,
+          "p50": 13.76,
+          "p99": 65.28
+        },
+        {
+          "t": 65,
+          "phase": "recovery",
+          "targetRate": 200,
+          "ok": 200,
+          "errors": 0,
+          "p50": 12.74,
+          "p99": 78.33
+        },
+        {
+          "t": 66,
+          "phase": "recovery",
+          "targetRate": 200,
+          "ok": 200,
+          "errors": 0,
+          "p50": 13.25,
+          "p99": 30.72
+        },
+        {
+          "t": 67,
+          "phase": "recovery",
+          "targetRate": 200,
+          "ok": 200,
+          "errors": 0,
+          "p50": 13.12,
+          "p99": 37.63
+        },
+        {
+          "t": 68,
+          "phase": "recovery",
+          "targetRate": 200,
+          "ok": 200,
+          "errors": 0,
+          "p50": 15.17,
+          "p99": 40.45
+        },
+        {
+          "t": 69,
+          "phase": "recovery",
+          "targetRate": 200,
+          "ok": 200,
+          "errors": 0,
+          "p50": 12.61,
+          "p99": 55.04
+        },
+        {
+          "t": 70,
+          "phase": "recovery",
+          "targetRate": 200,
+          "ok": 200,
+          "errors": 0,
+          "p50": 13.31,
+          "p99": 47.36
+        },
+        {
+          "t": 71,
+          "phase": "recovery",
+          "targetRate": 200,
+          "ok": 200,
+          "errors": 0,
+          "p50": 10.18,
+          "p99": 23.94
+        },
+        {
+          "t": 72,
+          "phase": "recovery",
+          "targetRate": 200,
+          "ok": 200,
+          "errors": 0,
+          "p50": 12.29,
+          "p99": 111.1
+        },
+        {
+          "t": 73,
+          "phase": "recovery",
+          "targetRate": 200,
+          "ok": 200,
+          "errors": 0,
+          "p50": 9.54,
+          "p99": 24.58
+        },
+        {
+          "t": 74,
+          "phase": "recovery",
+          "targetRate": 200,
+          "ok": 200,
+          "errors": 0,
+          "p50": 16.13,
+          "p99": 51.2
+        },
+        {
+          "t": 75,
+          "phase": "recovery",
+          "targetRate": 200,
+          "ok": 200,
+          "errors": 0,
+          "p50": 18.05,
+          "p99": 60.42
+        },
+        {
+          "t": 76,
+          "phase": "recovery",
+          "targetRate": 200,
+          "ok": 200,
+          "errors": 0,
+          "p50": 10.88,
+          "p99": 70.14
+        },
+        {
+          "t": 77,
+          "phase": "recovery",
+          "targetRate": 200,
+          "ok": 200,
+          "errors": 0,
+          "p50": 11.84,
+          "p99": 50.94
+        },
+        {
+          "t": 78,
+          "phase": "recovery",
+          "targetRate": 200,
+          "ok": 200,
+          "errors": 0,
+          "p50": 11.39,
+          "p99": 46.85
+        },
+        {
+          "t": 79,
+          "phase": "recovery",
+          "targetRate": 200,
+          "ok": 200,
+          "errors": 0,
+          "p50": 15.81,
+          "p99": 159.74
+        },
+        {
+          "t": 80,
+          "phase": "recovery",
+          "targetRate": 200,
+          "ok": 200,
+          "errors": 0,
+          "p50": 20.99,
+          "p99": 112.64
+        },
+        {
+          "t": 81,
+          "phase": "recovery",
+          "targetRate": 200,
+          "ok": 200,
+          "errors": 0,
+          "p50": 12.16,
+          "p99": 56.06
+        },
+        {
+          "t": 82,
+          "phase": "recovery",
+          "targetRate": 200,
+          "ok": 200,
+          "errors": 0,
+          "p50": 11.58,
+          "p99": 49.92
+        },
+        {
+          "t": 83,
+          "phase": "recovery",
+          "targetRate": 200,
+          "ok": 200,
+          "errors": 0,
+          "p50": 10.43,
+          "p99": 25.86
+        },
+        {
+          "t": 84,
+          "phase": "recovery",
+          "targetRate": 200,
+          "ok": 200,
+          "errors": 0,
+          "p50": 13.57,
+          "p99": 57.09
+        },
+        {
+          "t": 85,
+          "phase": "recovery",
+          "targetRate": 200,
+          "ok": 200,
+          "errors": 0,
+          "p50": 12.61,
+          "p99": 72.19
+        },
+        {
+          "t": 86,
+          "phase": "recovery",
+          "targetRate": 200,
+          "ok": 200,
+          "errors": 0,
+          "p50": 12.93,
+          "p99": 174.08
+        },
+        {
+          "t": 87,
+          "phase": "recovery",
+          "targetRate": 200,
+          "ok": 200,
+          "errors": 0,
+          "p50": 10.18,
+          "p99": 34.56
+        },
+        {
+          "t": 88,
+          "phase": "recovery",
+          "targetRate": 200,
+          "ok": 200,
+          "errors": 0,
+          "p50": 17.92,
+          "p99": 70.14
+        },
+        {
+          "t": 89,
+          "phase": "recovery",
+          "targetRate": 200,
+          "ok": 200,
+          "errors": 0,
+          "p50": 15.3,
+          "p99": 34.56
+        }
+      ],
+      "extra": {
+        "generatorCpuCores": 0.18,
+        "feedDiagnostics": {
+          "sampled": 2561,
+          "cacheHitRatio": 0.5471,
+          "rankingFallbackRatio": 0.1863,
+          "degradedRatio": 0.1863,
+          "avgPushCandidates": 8.6,
+          "avgPullCandidates": 14,
+          "avgServerTotalMs": 159.24,
+          "avgCandidateMs": 19.49,
+          "avgCelebrityMergeMs": 0.17,
+          "avgHydrateMs": 45.44,
+          "avgRankMs": 13.84,
+          "strategies": {
+            "Hybrid/chronological": 477,
+            "Hybrid/weighted": 2084
+          }
+        },
+        "containerCpu": [
+          {
+            "container": "cassandra",
+            "meanCpuPct": 114.9,
+            "peakCpuPct": 145.9,
+            "lastMem": "2.522GiB"
+          },
+          {
+            "container": "feed-api",
+            "meanCpuPct": 100.3,
+            "peakCpuPct": 138.5,
+            "lastMem": "164MiB"
+          },
+          {
+            "container": "gateway",
+            "meanCpuPct": 26.9,
+            "peakCpuPct": 49.4,
+            "lastMem": "208.6MiB"
+          },
+          {
+            "container": "ranking-grpc",
+            "meanCpuPct": 18.5,
+            "peakCpuPct": 24.1,
+            "lastMem": "106.3MiB"
+          },
+          {
+            "container": "rabbitmq",
+            "meanCpuPct": 11.6,
+            "peakCpuPct": 86.3,
+            "lastMem": "150.1MiB"
+          },
+          {
+            "container": "redis",
+            "meanCpuPct": 7.3,
+            "peakCpuPct": 10.9,
+            "lastMem": "186.5MiB"
+          },
+          {
+            "container": "social-api",
+            "meanCpuPct": 7.1,
+            "peakCpuPct": 13.7,
+            "lastMem": "92.01MiB"
+          },
+          {
+            "container": "objectstore",
+            "meanCpuPct": 2.5,
+            "peakCpuPct": 2.8,
+            "lastMem": "1.188GiB"
+          },
+          {
+            "container": "upload-api",
+            "meanCpuPct": 1.8,
+            "peakCpuPct": 5,
+            "lastMem": "251.3MiB"
+          },
+          {
+            "container": "identity-api",
+            "meanCpuPct": 1.6,
+            "peakCpuPct": 4.8,
+            "lastMem": "112MiB"
+          },
+          {
+            "container": "notifications-api",
+            "meanCpuPct": 1.5,
+            "peakCpuPct": 5.1,
+            "lastMem": "97.09MiB"
+          },
+          {
+            "container": "postgres",
+            "meanCpuPct": 1.3,
+            "peakCpuPct": 4.5,
+            "lastMem": "59.32MiB"
+          },
+          {
+            "container": "maintenance-worker",
+            "meanCpuPct": 1.2,
+            "peakCpuPct": 5.1,
+            "lastMem": "155.9MiB"
+          },
+          {
+            "container": "media-worker",
+            "meanCpuPct": 1.1,
+            "peakCpuPct": 4.9,
+            "lastMem": "194.2MiB"
+          },
+          {
+            "container": "fanout-worker",
+            "meanCpuPct": 1,
+            "peakCpuPct": 4.5,
+            "lastMem": "138.6MiB"
+          },
+          {
+            "container": "web",
+            "meanCpuPct": 0,
+            "peakCpuPct": 0,
+            "lastMem": "5.289MiB"
+          },
+          {
+            "container": "cdn",
+            "meanCpuPct": 0,
+            "peakCpuPct": 0,
+            "lastMem": "6.398MiB"
+          }
+        ],
+        "feedConfig": {
+          "strategy": "Hybrid",
+          "visibility": "Strict",
+          "rankingEnabled": true,
+          "rankingCircuitOpen": false,
+          "redisCircuit": "closed",
+          "celebrityCount": 3,
+          "celebrityDirectoryRefreshed": "2026-12-12T10:40:03.9199043\u002B00:00"
+        },
+        "cold": false,
+        "queues": {
+          "media.processing.dlq": 5
+        },
+        "fanoutRowsWrittenDuringRun": 0
+      }
+    }
+  }
+}

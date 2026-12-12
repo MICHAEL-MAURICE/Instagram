@@ -1,0 +1,17 @@
+{
+  "id": "S06",
+  "title": "Crash a media worker after generating a thumbnail",
+  "status": "Passed",
+  "error": null,
+  "executedAtUtc": "2026-12-12T11:58:13.8652047+00:00",
+  "durationSeconds": 18.1,
+  "measurements": {
+    "mediaStatus": "Ready",
+    "attempts": 1,
+    "containerRestarts": 1,
+    "stepsSkippedAfterRestart": 5,
+    "faultInjectionLogged": true,
+    "variants": 7
+  },
+  "notes": []
+}

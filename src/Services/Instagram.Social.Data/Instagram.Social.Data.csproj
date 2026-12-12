@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>Cassandra repositories (query-specific tables) and Redis read models for the social domain. Table ownership is documented per repository.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\BuildingBlocks\Instagram.BuildingBlocks.Cassandra\Instagram.BuildingBlocks.Cassandra.csproj" />
+    <ProjectReference Include="..\Instagram.Feed.Core\Instagram.Feed.Core.csproj" />
+  </ItemGroup>
+</Project>

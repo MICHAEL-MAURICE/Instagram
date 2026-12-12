@@ -1,0 +1,33 @@
+@page "/notifications"
+@implements IDisposable
+@inject Api Api
+@inject Realtime Realtime
+
+<main>
+    <h1>Activity</h1>
+    <div class="muted small">Realtime: @Realtime.State</div>
+    @foreach (var n in _items)
+    {
+        <div class="card"><div class="body">@n.Body <span class="muted small">· @n.Kind · @PostCard.Ago(n.CreatedAt)</span></div></div>
+    }
+    @if (_items.Count == 0) { <div class="empty">No activity yet.</div> }
+</main>
+
+@code {
+    private List<NotificationDto> _items = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        Realtime.Unread = 0;
+        Realtime.Received += OnRealtime;
+        try { _items = await Api.NotificationsAsync(); } catch { }
+    }
+
+    private void OnRealtime(string kind, JsonElement payload)
+    {
+        if (kind != "notification") return;
+        InvokeAsync(async () => { Realtime.Unread = 0; try { _items = await Api.NotificationsAsync(); } catch { } StateHasChanged(); });
+    }
+
+    public void Dispose() => Realtime.Received -= OnRealtime;
+}

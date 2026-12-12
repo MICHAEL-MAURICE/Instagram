@@ -1,0 +1,17 @@
+# Performance overlay: relaxed edge limits so the load generator measures the services rather than the
+# per-user token bucket, optional extra replicas and worker concurrency.
+#   docker compose -f docker-compose.yml -f docker-compose.perf.yml up -d
+#   docker compose -f docker-compose.yml -f docker-compose.perf.yml up -d --scale fanout-worker=2 --scale media-worker=2
+# A second feed-api replica behind the gateway: add -f docker-compose.replicas.yml.
+services:
+  gateway:
+    environment:
+      Gateway__ApiRequestsPerSecond: ${PERF_USER_RPS:-100000}
+      Gateway__ApiBurst: ${PERF_USER_BURST:-100000}
+  fanout-worker:
+    environment:
+      FanOut__FollowerPageSize: ${FANOUT_PAGE_SIZE:-1000}
+      FanOut__BatchWriteConcurrency: ${FANOUT_WRITE_CONCURRENCY:-64}
+  media-worker:
+    environment:
+      Media__Concurrency: ${MEDIA_CONCURRENCY:-2}

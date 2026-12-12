@@ -1,0 +1,30 @@
+{
+  "id": "S17",
+  "title": "Delete a post and verify visibility, cache, and storage cleanup",
+  "status": "Passed",
+  "error": null,
+  "executedAtUtc": "2026-12-12T11:54:30.2302185+00:00",
+  "durationSeconds": 5.3,
+  "measurements": {
+    "cdnBeforeDelete": [
+      "200:HIT",
+      "200:HIT",
+      "200:HIT"
+    ],
+    "hiddenFromFeedAndApiImmediately": true,
+    "secondsUntilAllVariantsGoneFromCdn": 2.28,
+    "deletionJob": {
+      "status": "Completed",
+      "steps": [
+        "delete-original",
+        "delete-primary",
+        "delete-replica",
+        "mark-deleted",
+        "purge-cdn"
+      ]
+    },
+    "originStatusForDeletedObject": 404,
+    "totalSecondsToFullCleanup": 2.3
+  },
+  "notes": []
+}

@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>Cassandra session management, schema migration, time/hash bucketing and the Cassandra transactional outbox.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="CassandraCSharpDriver" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Instagram.BuildingBlocks\Instagram.BuildingBlocks.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\..\infrastructure\cassandra\schema.cql" LogicalName="schema.cql" />
+  </ItemGroup>
+</Project>

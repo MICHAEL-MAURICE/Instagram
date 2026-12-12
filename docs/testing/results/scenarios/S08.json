@@ -1,0 +1,19 @@
+{
+  "id": "S08",
+  "title": "Simulate regular-user publishing",
+  "status": "Passed",
+  "error": null,
+  "executedAtUtc": "2026-12-12T11:54:13.0280326+00:00",
+  "durationSeconds": 5.1,
+  "measurements": {
+    "uploadProcessAndCreateMs": 1135,
+    "secondsUntilVisiblePerFollower": [
+      2.48,
+      0.02
+    ],
+    "fanoutRowsWritten": 2,
+    "source": "Push",
+    "idempotencyKeyReplaySamePost": true
+  },
+  "notes": []
+}
