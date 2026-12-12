@@ -78,5 +78,27 @@ reboot, B = after; **do not compare numbers across epochs** (PERFORMANCE.md, "Ho
 | 103336-ramp-postreboot-limiter-128-64.json | B | ramp-postreboot-limiter-128-64-600 @600 | feed | 600 | 591.7 | 1.39 | 70.9 | 290.1 | 524.3 | 856.1 | 0 | {"200": 17749, "503": 251} | 91.06 | cassandra 128%, feed-api 108%, gateway 35% |
 | 103336-ramp-postreboot-limiter-128-64.json | B | ramp-postreboot-limiter-128-64-750 @750 | feed | 750 | 719.3 | 4.09 | 142.7 | 337.9 | 438.8 | 627.7 | 0 | {"200": 21580, "503": 920} | 130.69 | cassandra 132%, feed-api 113%, gateway 37% |
 | 103455-ab-warmup-256.json | B | ab-warmup-256 | feed | 300 | 300 | 0 | 23.6 | 124.0 | 276.0 | 505.9 | 0 | {"200": 9000} | 111.17 | feed-api 124%, cassandra 122%, gateway 28% |
+| 103834-ramp-postreboot-limiter-256-128.json | B | ramp-postreboot-limiter-256-128-300 @300 | feed | 300 | 300 | 0 | 14.9 | 60.5 | 112.9 | 233.6 | 0 | {"200": 9000} | 20.19 | cassandra 114%, feed-api 96%, gateway 29% |
+| 103834-ramp-postreboot-limiter-256-128.json | B | ramp-postreboot-limiter-256-128-400 @400 | feed | 400 | 400 | 0 | 27.0 | 95.4 | 148.9 | 210.3 | 0 | {"200": 12000} | 31.55 | cassandra 119%, feed-api 105%, gateway 31% |
+| 103834-ramp-postreboot-limiter-256-128.json | B | ramp-postreboot-limiter-256-128-500 @500 | feed | 500 | 500.1 | 0 | 44.4 | 145.7 | 208 | 390.1 | 0 | {"200": 15000} | 49.99 | cassandra 120%, feed-api 108%, gateway 34% |
+| 103834-ramp-postreboot-limiter-256-128.json | B | ramp-postreboot-limiter-256-128-600 @600 | feed | 600 | 600 | 0 | 92.9 | 352.5 | 505.6 | 684.5 | 0 | {"200": 18000} | 115.23 | cassandra 121%, feed-api 110%, gateway 35% |
+| 103834-ramp-postreboot-limiter-256-128.json | B | ramp-postreboot-limiter-256-128-750 @750 | feed | 750 | 725.3 | 3.29 | 329.2 | 640.5 | 838.1 | 1,196.0 | 0 | {"200": 21759, "503": 741} | 265.22 | feed-api 123%, cassandra 120%, gateway 38% |
+| 104007-limiter-256-128-spike-200-1500-200.json | B | limiter-256-128-spike-200-1500-200 | feed | 416.7 | 284.6 | 31.71 | 25.2 | 770.6 | 956.9 | 1,166.3 | 0 | {"200": 25610, "503": 11890} | 159.24 | cassandra 115%, feed-api 100%, gateway 27% |
+| 104040-limiter-256-128-overload-2000.json | B | limiter-256-128-overload-2000 | feed | 2,000 | 592.8 | 70.36 | 681.0 | 1,065.0 | 1,243.1 | 1,949.7 | 0 | {"200": 17783, "429": 639, "503": 41578} | 433.11 | feed-api 124%, cassandra 93%, gateway 55% |
+| 104216-fanout-pagesize-250.json | B | fanout Push/celebrity | fanout | | | | | | | | | rows 50,000, settle 6.7 s, visible p50 2.9 s | | |
+| 104216-fanout-pagesize-250.json | B | fanout Push/regular | fanout | | | | | | | | | rows 713, settle 2.6 s, visible p50 2.4 s | | |
+| 104300-fanout-pagesize-1000.json | B | fanout Push/celebrity | fanout | | | | | | | | | rows 50,000, settle 8.2 s, visible p50 3.1 s | | |
+| 104300-fanout-pagesize-1000.json | B | fanout Push/regular | fanout | | | | | | | | | rows 713, settle 2.6 s, visible p50 2.6 s | | |
+| 104341-fanout-pagesize-5000.json | B | fanout Push/celebrity | fanout | | | | | | | | | rows 50,000, settle 5.7 s, visible p50 4.5 s | | |
+| 104341-fanout-pagesize-5000.json | B | fanout Push/regular | fanout | | | | | | | | | rows 713, settle 2.6 s, visible p50 2.4 s | | |
+| 104418-fanout-workers-2.json | B | fanout Push/celebrity | fanout | | | | | | | | | rows 50,000, settle 5.4 s, visible p50 3.2 s | | |
+| 104418-fanout-workers-2.json | B | fanout Push/regular | fanout | | | | | | | | | rows 713, settle 2.6 s, visible p50 2.3 s | | |
+| 104537-replicas2-warmup.json | B | replicas2-warmup | feed | 300 | 300 | 0 | 32.6 | 134.8 | 218.6 | 361.2 | 0 | {"200": 9000} | 109.27 | cassandra 92%, feed-api-2 88%, feed-api 55% |
+| 104917-ramp-replicas-2.json | B | ramp-replicas-2-300 @300 | feed | 300 | 300 | 0 | 21.5 | 80 | 159.9 | 422.7 | 0 | {"200": 9000} | 27.47 | cassandra 106%, feed-api-2 60%, feed-api 57% |
+| 104917-ramp-replicas-2.json | B | ramp-replicas-2-400 @400 | feed | 400 | 400.1 | 0 | 38.0 | 267.0 | 619.0 | 1,003.5 | 0 | {"200": 12000} | 62.84 | cassandra 110%, feed-api-2 61%, feed-api 58% |
+| 104917-ramp-replicas-2.json | B | ramp-replicas-2-500 @500 | feed | 500 | 496.5 | 0.70 | 97.8 | 682.0 | 977.4 | 1,303.5 | 0 | {"200": 14895, "503": 105} | 141.66 | cassandra 96%, feed-api-2 55%, feed-api 51% |
+| 104917-ramp-replicas-2.json | B | ramp-replicas-2-600 @600 | feed | 600 | 568.2 | 5.29 | 188.7 | 929.8 | 1,219.6 | 1,651.7 | 0 | {"200": 17047, "503": 953} | 228.77 | cassandra 106%, feed-api 62%, feed-api-2 61% |
+| 104917-ramp-replicas-2.json | B | ramp-replicas-2-750 @750 | feed | 750 | 729.4 | 2.75 | 283.9 | 631.3 | 791.5 | 1,102.8 | 0 | {"200": 21882, "503": 618} | 257 | cassandra 108%, feed-api-2 68%, feed-api 65% |
+| 110009-soak-300rps-600s.json | B | soak-300rps-600s | feed | 300 | 300 | 0 | 16.7 | 64.2 | 111.5 | 404.0 | 0 | {"200": 180000} | 20.35 | cassandra 121%, feed-api 100%, gateway 29% |
 
 Environment of every run (CPU, memory, OS, .NET, Docker, git commit, image ids) is in the `environment` object of each file.

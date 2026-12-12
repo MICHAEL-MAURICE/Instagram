@@ -258,6 +258,9 @@ other.
 * **Bottleneck:** CPU on the shared host. Cassandra and feed-api each use more than one core.
 * **Hybrid vs push vs pull at 400 rps:** p99 55 / 48 / 144 ms. Pull's reads are about 3× the cost; push makes a celebrity post
   write 50,000 feed rows.
+* **A second feed-api replica on the same 4 cores lowered the sustainable rate (500 → 300 rps).** There was no spare CPU for it to
+  use. Scaling out needs separate hardware, and that was not available to measure.
+* **Soak, 300 rps for 10 minutes:** 180,000 requests, 0 errors, p99 112 ms, no drift.
 * **Optimisations measured:** a likes-by-user reverse index (p99 106.8 → 69.2 ms) and a smaller admission limiter (overload p99
   2.9 s → 0.7 s).
 
