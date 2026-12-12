@@ -45,8 +45,13 @@ All TTLs get ±20 % jitter so keys written together do not expire together.
 * **S11 history** (Redis `docker pause`d, 200 rps feed):
   * Epoch A, 1 s timeouts, 512 + 256 limiter: 0 errors. p99 84 → 1,983 ms; server time 9.5 → 91.8 ms.
   * Final run 1, 1 s timeouts, 128 + 64 limiter: **failed**, 2.27 % 503s (limiter saturated while requests waited on Redis).
-  * Final run 2, 250 ms timeouts: passed, but with 0.83 % 500s from an uncaught `TaskCanceledException`. Fixed.
-  * Final run 3, after the fix: see [TEST-RESULTS.md](../testing/TEST-RESULTS.md).
+  * Final run 2, 250 ms timeouts: passed its < 1 % threshold, but with 0.83 % **500s** from an uncaught `TaskCanceledException`.
+  * Final run 3, with cancellation caught: one run had 0 errors. The next had 0.72 % 500s, this time from
+    `InvalidOperationException` ("Reading is not allowed after reader was completed") raised by the multiplexer's pipe reader
+    during connection teardown.
+  * Fix: a cache operation's failure must never fail the request, so `RedisCircuit.TryAsync` (and the two direct Redis call
+    sites) now fall back on any non-fatal exception. The final runs after this fix are in
+    [TEST-RESULTS.md](../testing/TEST-RESULTS.md).
 
   Likes kept working throughout, and new posts became visible without Redis in 3.9–6.2 s. A paused Redis hangs connections
   instead of refusing them, which is the worst case for a timeout-based breaker.

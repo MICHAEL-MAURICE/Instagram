@@ -51,8 +51,10 @@ measured run.
   the client default of 5 s would have applied). The failing TRX and record are kept in `docs/testing/results/superseded/`.
 * In the S11 re-run (250 ms timeouts), the test passed its < 1 % threshold, but 50 requests (0.83 %) returned **500**. At the moment
   StackExchange.Redis declared the paused connection dead, it cancelled its queued commands with `TaskCanceledException`, which
-  `RedisCircuit.TryAsync` did not catch. Fixed (cancellation is treated as a Redis failure, because callers pass no token), with a
-  unit test that fails without the fix. Images were rebuilt and every suite re-run.
+  `RedisCircuit.TryAsync` did not catch. A further run showed a second escaping type, `InvalidOperationException` from the
+  multiplexer's pipe reader. The final fix makes every non-fatal exception from a cache operation a cache failure that falls back.
+  Unit tests cover the teardown exceptions, and the cancellation case was confirmed to fail without the fix. Images were rebuilt
+  and every suite re-run.
 * Terraform autoscaling watched the wrong queue name (`feed.fanout`, should be `fanout.batches`).
 * Maintenance-worker histogram names lacked the `_milliseconds` unit suffix used by the dashboards.
 * Several documentation statements that did not match the code were corrected after verification: CRR scope, reconciliation
