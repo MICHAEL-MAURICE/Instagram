@@ -8,43 +8,43 @@ full Docker Compose stack). Nothing was executed in a cloud environment.
 
 | Suite | Run started (UTC) | Total | Passed | Failed | Not executed / skipped |
 |---|---|---:|---:|---:|---:|
-| architecture | 2026-12-12 11:24:02 | 12 | 12 | 0 | 0 |
-| e2e | 2026-12-12 11:35:49 | 19 | 19 | 0 | 0 |
-| integration | 2026-12-12 11:24:04 | 32 | 32 | 0 | 0 |
-| resilience-s14 | 2026-12-12 11:42:59 | 1 | 1 | 0 | 0 |
-| resilience | 2026-12-12 11:37:40 | 9 | 8 | 0 | 1 |
-| unit | 2026-12-12 11:23:59 | 70 | 70 | 0 | 0 |
-| **all** | | **143** | **142** | **0** | **1** |
+| architecture | 2026-12-12 11:52:16 | 12 | 12 | 0 | 0 |
+| e2e | 2026-12-12 11:53:05 | 19 | 19 | 0 | 0 |
+| integration | 2026-12-12 11:52:18 | 32 | 32 | 0 | 0 |
+| resilience-s14 | 2026-12-12 12:00:52 | 1 | 1 | 0 | 0 |
+| resilience | 2026-12-12 11:55:01 | 9 | 8 | 0 | 1 |
+| unit | 2026-12-12 11:52:13 | 72 | 72 | 0 | 0 |
+| **all** | | **145** | **144** | **0** | **1** |
 
 The skipped test in `resilience` is S14, which is opt-in (3-node Cassandra cluster, about 3 GB extra RAM). It was run on
 its own with `IG_E2E_CASSANDRA_CLUSTER=1` and is reported as `resilience-s14`. S14 therefore appears once as skipped and once
-as passed. Distinct tests: 142, all passed.
+as passed. Distinct tests: 144, all passed.
 
 ## Mandatory scenarios
 
 | # | Scenario | Status | Record | Executed (UTC) | Key measurements |
 |---|---|---|---|---|---|
-| S01 | Upload a 100 MB video with repeated network interruptions | **Passed** | `S01-S02.json` | 2026-12-12 11:36:23 | {"fileBytes": 103866987, "chunkSize": 1048576, "totalChunks": 100, "interruptions": 4, "resumes": 4, "confirmedChunksRetransmitted": 0, "bytesSent": 105964139, "bytesWastedOnInterruptedChunks": 2097152, "transferOverheadPct": 2.02, "processingSecondsAfterComplete": 26.3, "variants": ["poster", "thumb", "thumb-jpg", "720p", "480p", "360p", "hls"], "durationMs": 60000} |
-| S02 | Resume an upload without retransmitting confirmed chunks | **Passed** | `S01-S02.json` | 2026-12-12 11:36:23 | {"fileBytes": 103866987, "chunkSize": 1048576, "totalChunks": 100, "interruptions": 4, "resumes": 4, "confirmedChunksRetransmitted": 0, "bytesSent": 105964139, "bytesWastedOnInterruptedChunks": 2097152, "transferOverheadPct": 2.02, "processingSecondsAfterComplete": 26.3, "variants": ["poster", "thumb", "thumb-jpg", "720p", "480p", "360p", "hls"], "durationMs": 60000} |
-| S03 | Retry the same chunk concurrently | **Passed** | `S03.json` | 2026-12-12 11:36:24 | {"statusCodes": {"200": 13, "429": 3}, "firstWrites": 1, "duplicateAcks": 12, "receivedChunksAfter": 1} |
-| S04 | Attempt to complete an upload with missing chunks | **Passed** | `S04.json` | 2026-12-12 11:35:50 | {"completeStatus": 409, "completeBody": "{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.10\",\"title\":\"upload incomplete\",\"status\":409,\"details\":{\"missingRanges\":[[2,3],[6,8]]},\"traceId\":\"00-e7c6b15e02ffe7d261cceee098ab92b4-5d6e4262458fc75b-03\"}", "missingChunks": [2, 3, 6, 7, 8], "cancelStatus": 200} |
-| S05 | Restart the upload service during an active upload | **Passed** | `S05.json` | 2026-12-12 11:37:48 | {"totalChunks": 31, "confirmedBeforeRestart": 10, "chunkAttemptsRetriedDuringRestart": 4, "mediaStatus": "Ready"} |
-| S06 | Crash a media worker after generating a thumbnail | **Passed** | `S06.json` | 2026-12-12 11:40:50 | {"mediaStatus": "Ready", "attempts": 1, "containerRestarts": 1, "stepsSkippedAfterRestart": 5, "faultInjectionLogged": true, "variants": 7} |
-| S07 | Deliver the same processing event multiple times | **Passed** | `S07.json` | 2026-12-12 11:41:41 | {"mediaStatusAfter": "Ready", "variantsBefore": 7, "variantsAfter": 7, "inboxDuplicatesDropped": 1, "messagesConsumed": 4, "feedOccurrencesOfPost": 1, "extraFeedRowsWrittenByDuplicatePostEvent": 1, "authorPostCount": 1} |
-| S08 | Simulate regular-user publishing | **Passed** | `S08.json` | 2026-12-12 11:36:53 | {"uploadProcessAndCreateMs": 1094, "secondsUntilVisiblePerFollower": [2.35, 0.01], "fanoutRowsWritten": 2, "source": "Push", "idempotencyKeyReplaySamePost": true} |
-| S09 | Simulate celebrity publishing with a large logical follower count | **Passed** | `S09.json` | 2026-12-12 11:37:05 | {"logicalFollowers": 50000, "celebrityState": "Celebrity", "createPostMs": 19.6, "secondsUntilFollowerSeesPost": 0.03, "fanoutRowsWritten": 0, "source": "Celebrity", "feedDiagnostics": {"strategy": "Hybrid", "ranking": "weighted", "rankingFallback": false, "pushCandidates": 0, "pullCandidates": 0, "filtered": 0, "totalMs": 12.1421, "candidateMs": 0.4932, "celebrityMergeMs": 0, "hydrateMs": 2.3357, "rankMs": 1.6088... |
-| S10 | Compare pure push, pure pull and hybrid feed strategies | **Passed** | `S10.json` | 2026-12-12 11:37:38 | {"perStrategy": {"Push": {"containsPost": true, "source": "Push", "p50Ms": 6, "p95Ms": 15.2, "strategyReported": "Push", "push": 0, "pull": 0}, "Pull": {"containsPost": true, "source": "Pull", "p50Ms": 5, "p95Ms": 7.4, "strategyReported": "Pull", "push": 0, "pull": 0}, "Hybrid": {"containsPost": true, "source": "Push", "p50Ms": 5, "p95Ms": 8.7, "strategyReported": "Hybrid", "push": 0, "pull": 0}}} |
-| S11 | Disable Redis and measure system behavior | **Passed** | `S11.json` | 2026-12-12 11:39:11 | {"baseline": {"TargetRps": 200, "OkRps": 200.1, "ErrorRate": 0, "p50": 11.17, "p95": 76.8, "p99": 187.9, "StatusCodes": {"200": 4000}, "diag": {"sampled": 800, "cacheHitRatio": 0.4538, "rankingFallbackRatio": 0, "degradedRatio": 0, "avgPushCandidates": 10.5, "avgPullCandidates": 18.7, "avgServerTotalMs": 18.08, "avgCandidateMs": 3.61, "avgCelebrityMergeMs": 0.02, "avgHydrateMs": 4.56, "avgRankMs": 2.9, "strategies... |
-| S12 | Disable ranking and verify chronological fallback | **Passed** | `S12a.json` | 2026-12-12 11:36:48 | {"rankingReported": "chronological", "items": 2} |
-| S12 | Disable ranking and verify chronological fallback | **Passed** | `S12b.json` | 2026-12-12 11:41:32 | {"rankingDown": {"TargetRps": 200, "OkRps": 200.1, "ErrorRate": 0, "p50": 7.17, "p95": 16.38, "p99": 24.35, "StatusCodes": {"200": 4000}, "diag": {"sampled": 800, "cacheHitRatio": 0.435, "rankingFallbackRatio": 1, "degradedRatio": 1, "avgPushCandidates": 10.8, "avgPullCandidates": 19.1, "avgServerTotalMs": 5.88, "avgCandidateMs": 1.16, "avgCelebrityMergeMs": 0.01, "avgHydrateMs": 1.99, "avgRankMs": 0.03, "strategi... |
-| S13 | Interrupt RabbitMQ connectivity and verify recovery | **Passed** | `S13.json` | 2026-12-12 11:42:45 | {"likeDuringOutage": 200, "feedDuringOutage": 200, "postAcceptedDuringOutage": true, "brokerSecondsToHealthy": 11.1, "secondsFromBrokerStartUntilFollowerSeesPost": 32, "likeNotificationDeliveredAfterRecovery": true, "dlqDepthsAfter": "n/a"} |
-| S14 | Stop a Cassandra node in a supported multi-node environment | **Passed** | `S14.json` | 2026-12-12 11:47:22 | {"clusterBootstrapSeconds": 124, "nodetoolStatus": ["UN  172.19.0.4  30.89 KiB   16      76.0%             e09a52e3-9228-4d41-b165-c1c2ef524fb6  rack1", "UN  172.19.0.2  119.82 KiB  16      64.7%             18e2da21-7ebc-4f45-ba70-32bd97d029ec  rack1", "UN  172.19.0.3  85.11 KiB   16      59.3%             b01da354-0e1d-4c52-8205-dc12473393d6  rack1"], "threeNodesUp": {"Ok": 100, "Failed": 0, "P50Ms": 62.2, "MaxM... |
-| S15 | Simulate a regional object-storage origin failure | **Passed** | `S15.json` | 2026-12-12 11:40:33 | {"replicaOriginRunning": false, "cachedObject": "200 HIT", "uncachedObject": "504 MISS in 2002 ms", "initiateUploadDuringOutage": 201, "feedDuringOutage": 200, "secondsUntilOriginServesAgain": 0.26} |
-| S16 | Make old media popular again and evaluate cache behavior | **Passed** | `S16.json` | 2026-12-12 11:37:39 | {"burst50ByCacheStatus": {"HIT": 49, "MISS": 1}, "originFetches(MISS)": 1, "hitP50MsAfterwards": 0.5, "missLatencyMs": 8.7} |
-| S17 | Delete a post and verify visibility, cache and storage cleanup | **Passed** | `S17.json` | 2026-12-12 11:37:10 | {"cdnBeforeDelete": ["200:HIT", "200:HIT", "200:HIT"], "hiddenFromFeedAndApiImmediately": true, "secondsUntilAllVariantsGoneFromCdn": 2.28, "deletionJob": {"status": "Completed", "steps": ["delete-original", "delete-primary", "delete-replica", "mark-deleted", "purge-cdn"]}, "originStatusForDeletedObject": 404, "totalSecondsToFullCleanup": 2.3} |
-| S18 | Attempt to access another user's upload session | **Passed** | `S18.json` | 2026-12-12 11:36:24 | {"attackerStatusCodes": {"status": 404, "putChunk": 404, "complete": 404, "cancel": 404, "anonymousStatus": 401, "mediaStatus": 404}} |
-| S19 | Test private or deleted content against stale feed and media caches | **Passed** | `S19.json` | 2026-12-12 11:37:25 | {"Strict.secondsUntilDeletedPostHiddenFromFeed": 0.01, "Cached.secondsUntilDeletedPostHiddenFromFeed": 0.01, "strangerPostStatusAfterPrivate": 404, "strangerProfilePostsStatus": 403, "followerUrlIsSigned": true, "signedUrlStatus": 200, "unsignedPrivateUrlStatus": 403, "tamperedSignedUrlStatus": 403, "previouslyIssuedPublicUrlStatusAfterGoingPrivate": 200} |
-| S20 | Generate simultaneous upload, feed and engagement traffic | **Passed** | `S20.json` | 2026-12-12 11:40:29 | {"mixed": {"OkRps": 250, "ErrorRate": 0, "p50": 37.53, "p99": 154.88, "perOp": {"comment": {"P50": 23.62, "P90": 47.3, "P95": 59.14, "P99": 92.35, "P999": 116.61, "Max": 130.5, "Mean": 27.974032258064515, "Count": 744}, "feed": {"P50": 42.3, "P90": 88.77, "P95": 110.14, "P99": 163.71, "P999": 213.25, "Max": 246.91, "Mean": 49.82715912305516, "Count": 11312}, "post": {"P50": 12.5, "P90": 28.46, "P95": 36.61, "P99":... |
+| S01 | Upload a 100 MB video with repeated network interruptions | **Passed** | `S01-S02.json` | 2026-12-12 11:53:42 | {"fileBytes": 103866987, "chunkSize": 1048576, "totalChunks": 100, "interruptions": 4, "resumes": 4, "confirmedChunksRetransmitted": 0, "bytesSent": 105964139, "bytesWastedOnInterruptedChunks": 2097152, "transferOverheadPct": 2.02, "processingSecondsAfterComplete": 27.4, "variants": ["poster", "thumb", "thumb-jpg", "720p", "480p", "360p", "hls"], "durationMs": 60000} |
+| S02 | Resume an upload without retransmitting confirmed chunks | **Passed** | `S01-S02.json` | 2026-12-12 11:53:42 | {"fileBytes": 103866987, "chunkSize": 1048576, "totalChunks": 100, "interruptions": 4, "resumes": 4, "confirmedChunksRetransmitted": 0, "bytesSent": 105964139, "bytesWastedOnInterruptedChunks": 2097152, "transferOverheadPct": 2.02, "processingSecondsAfterComplete": 27.4, "variants": ["poster", "thumb", "thumb-jpg", "720p", "480p", "360p", "hls"], "durationMs": 60000} |
+| S03 | Retry the same chunk concurrently | **Passed** | `S03.json` | 2026-12-12 11:53:43 | {"statusCodes": {"200": 16}, "firstWrites": 1, "duplicateAcks": 15, "receivedChunksAfter": 1} |
+| S04 | Attempt to complete an upload with missing chunks | **Passed** | `S04.json` | 2026-12-12 11:53:08 | {"completeStatus": 409, "completeBody": "{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.10\",\"title\":\"upload incomplete\",\"status\":409,\"details\":{\"missingRanges\":[[2,3],[6,8]]},\"traceId\":\"00-5bc378a1c43340bbdbced3b899a4ec37-3cd5ad1f401e0d8f-03\"}", "missingChunks": [2, 3, 6, 7, 8], "cancelStatus": 200} |
+| S05 | Restart the upload service during an active upload | **Passed** | `S05.json` | 2026-12-12 11:55:11 | {"totalChunks": 31, "confirmedBeforeRestart": 10, "chunkAttemptsRetriedDuringRestart": 5, "mediaStatus": "Ready"} |
+| S06 | Crash a media worker after generating a thumbnail | **Passed** | `S06.json` | 2026-12-12 11:58:13 | {"mediaStatus": "Ready", "attempts": 1, "containerRestarts": 1, "stepsSkippedAfterRestart": 5, "faultInjectionLogged": true, "variants": 7} |
+| S07 | Deliver the same processing event multiple times | **Passed** | `S07.json` | 2026-12-12 11:59:08 | {"mediaStatusAfter": "Ready", "variantsBefore": 7, "variantsAfter": 7, "inboxDuplicatesDropped": 1, "messagesConsumed": 4, "feedOccurrencesOfPost": 1, "extraFeedRowsWrittenByDuplicatePostEvent": 1, "authorPostCount": 1} |
+| S08 | Simulate regular-user publishing | **Passed** | `S08.json` | 2026-12-12 11:54:13 | {"uploadProcessAndCreateMs": 1135, "secondsUntilVisiblePerFollower": [2.48, 0.02], "fanoutRowsWritten": 2, "source": "Push", "idempotencyKeyReplaySamePost": true} |
+| S09 | Simulate celebrity publishing with a large logical follower count | **Passed** | `S09.json` | 2026-12-12 11:54:24 | {"logicalFollowers": 50000, "celebrityState": "Celebrity", "createPostMs": 19.1, "secondsUntilFollowerSeesPost": 0.04, "fanoutRowsWritten": 0, "source": "Celebrity", "feedDiagnostics": {"strategy": "Hybrid", "ranking": "weighted", "rankingFallback": false, "pushCandidates": 0, "pullCandidates": 0, "filtered": 0, "totalMs": 18.6039, "candidateMs": 1.4494, "celebrityMergeMs": 0, "hydrateMs": 3.3188, "rankMs": 2.9842... |
+| S10 | Compare pure push, pure pull and hybrid feed strategies | **Passed** | `S10.json` | 2026-12-12 11:54:59 | {"perStrategy": {"Push": {"containsPost": true, "source": "Push", "p50Ms": 8.1, "p95Ms": 24.9, "strategyReported": "Push", "push": 0, "pull": 0}, "Pull": {"containsPost": true, "source": "Pull", "p50Ms": 6.2, "p95Ms": 10.9, "strategyReported": "Pull", "push": 0, "pull": 0}, "Hybrid": {"containsPost": true, "source": "Push", "p50Ms": 5.9, "p95Ms": 14, "strategyReported": "Hybrid", "push": 0, "pull": 0}}} |
+| S11 | Disable Redis and measure system behavior | **Passed** | `S11.json` | 2026-12-12 11:56:33 | {"baseline": {"TargetRps": 200, "OkRps": 200, "ErrorRate": 0, "p50": 14.89, "p95": 85.63, "p99": 144.13, "StatusCodes": {"200": 4000}, "diag": {"sampled": 800, "cacheHitRatio": 0.4325, "rankingFallbackRatio": 0, "degradedRatio": 0, "avgPushCandidates": 10.9, "avgPullCandidates": 19.2, "avgServerTotalMs": 20, "avgCandidateMs": 3.8, "avgCelebrityMergeMs": 0.02, "avgHydrateMs": 4.66, "avgRankMs": 3.36, "strategies": ... |
+| S12 | Disable ranking and verify chronological fallback | **Passed** | `S12a.json` | 2026-12-12 11:54:07 | {"rankingReported": "chronological", "items": 2} |
+| S12 | Disable ranking and verify chronological fallback | **Passed** | `S12b.json` | 2026-12-12 11:58:58 | {"rankingDown": {"TargetRps": 200, "OkRps": 200, "ErrorRate": 0, "p50": 9.38, "p95": 26.93, "p99": 55.26, "StatusCodes": {"200": 4000}, "diag": {"sampled": 800, "cacheHitRatio": 0.4375, "rankingFallbackRatio": 1, "degradedRatio": 1, "avgPushCandidates": 10.7, "avgPullCandidates": 19, "avgServerTotalMs": 8.49, "avgCandidateMs": 1.7, "avgCelebrityMergeMs": 0.02, "avgHydrateMs": 2.9, "avgRankMs": 0.04, "strategies": ... |
+| S13 | Interrupt RabbitMQ connectivity and verify recovery | **Passed** | `S13.json` | 2026-12-12 12:00:11 | {"likeDuringOutage": 200, "feedDuringOutage": 200, "postAcceptedDuringOutage": true, "brokerSecondsToHealthy": 11.2, "secondsFromBrokerStartUntilFollowerSeesPost": 31.5, "likeNotificationDeliveredAfterRecovery": true, "dlqDepthsAfter": "n/a"} |
+| S14 | Stop a Cassandra node in a supported multi-node environment | **Passed** | `S14.json` | 2026-12-12 12:05:28 | {"clusterBootstrapSeconds": 126, "nodetoolStatus": ["UN  172.19.0.4  30.89 KiB   16      76.0%             7708a21b-d93f-484d-b236-f53fe6b5f7bc  rack1", "UN  172.19.0.2  119.85 KiB  16      64.7%             e8068833-1f73-4d39-8d18-05d82305d7fc  rack1", "UN  172.19.0.3  85.11 KiB   16      59.3%             1d4d3d7e-f3da-4bd6-ba13-17f413b12ffd  rack1"], "threeNodesUp": {"Ok": 100, "Failed": 0, "P50Ms": 65.2, "MaxM... |
+| S15 | Simulate a regional object-storage origin failure | **Passed** | `S15.json` | 2026-12-12 11:57:55 | {"replicaOriginRunning": false, "cachedObject": "200 HIT", "uncachedObject": "504 MISS in 2002 ms", "initiateUploadDuringOutage": 201, "feedDuringOutage": 200, "secondsUntilOriginServesAgain": 0.27} |
+| S16 | Make old media popular again and evaluate cache behavior | **Passed** | `S16.json` | 2026-12-12 11:55:00 | {"burst50ByCacheStatus": {"HIT": 49, "MISS": 1}, "originFetches(MISS)": 1, "hitP50MsAfterwards": 0.4, "missLatencyMs": 5} |
+| S17 | Delete a post and verify visibility, cache and storage cleanup | **Passed** | `S17.json` | 2026-12-12 11:54:30 | {"cdnBeforeDelete": ["200:HIT", "200:HIT", "200:HIT"], "hiddenFromFeedAndApiImmediately": true, "secondsUntilAllVariantsGoneFromCdn": 2.28, "deletionJob": {"status": "Completed", "steps": ["delete-original", "delete-primary", "delete-replica", "mark-deleted", "purge-cdn"]}, "originStatusForDeletedObject": 404, "totalSecondsToFullCleanup": 2.3} |
+| S18 | Attempt to access another user's upload session | **Passed** | `S18.json` | 2026-12-12 11:53:42 | {"attackerStatusCodes": {"status": 404, "putChunk": 404, "complete": 404, "cancel": 404, "anonymousStatus": 401, "mediaStatus": 404}} |
+| S19 | Test private or deleted content against stale feed and media caches | **Passed** | `S19.json` | 2026-12-12 11:54:46 | {"Strict.secondsUntilDeletedPostHiddenFromFeed": 0.02, "Cached.secondsUntilDeletedPostHiddenFromFeed": 0.02, "strangerPostStatusAfterPrivate": 404, "strangerProfilePostsStatus": 403, "followerUrlIsSigned": true, "signedUrlStatus": 200, "unsignedPrivateUrlStatus": 403, "tamperedSignedUrlStatus": 403, "previouslyIssuedPublicUrlStatusAfterGoingPrivate": 200} |
+| S20 | Generate simultaneous upload, feed and engagement traffic | **Passed** | `S20.json` | 2026-12-12 11:57:51 | {"mixed": {"OkRps": 250, "ErrorRate": 0, "p50": 74.43, "p99": 288.51, "perOp": {"comment": {"P50": 42.18, "P90": 89.6, "P95": 112.45, "P99": 182.4, "P999": 210.05, "Max": 232.83, "Mean": 49.50145430107527, "Count": 744}, "feed": {"P50": 87.62, "P90": 187.78, "P95": 229.25, "P99": 301.06, "P999": 361.22, "Max": 425.73, "Mean": 102.41757231258839, "Count": 11312}, "post": {"P50": 22.75, "P90": 52.93, "P95": 66.88, "... |
 
 ### Scenario notes
 
@@ -57,24 +57,33 @@ as passed. Distinct tests: 142, all passed.
 * **S16**: Storage-class tiering (hot->cold->archive lifecycle) is configured on the bucket but RustFS does not execute transitions locally; restore-from-archive latency is not measured.
 * **S19**: LIMITATION: a /m/ URL issued while the account was public keeps working after it goes private (the object key is unguessable but not revoked). Production fix: move objects to a private prefix / rotate keys on visibility change.
 
+### Repeated scenario runs
+
+Extra runs of timing-sensitive scenarios on the same code (the table above shows the run from the full suite).
+
+| Record | Status | Executed (UTC) | Error rate during fault | p99 during fault (ms) | Status codes during fault |
+|---|---|---|---:|---:|---|
+| `S11-run2.json` | **Passed** | 2026-12-12 12:06:53 | 0.0065 | 985.6 | {"200": 5961, "503": 39} |
+| `S11-run3.json` | **Passed** | 2026-12-12 12:08:18 | 0.00767 | 1077.25 | {"200": 5954, "503": 46} |
+
 ## Individual tests
 
 <details><summary>architecture (12 tests)</summary>
 
 | Test | Outcome | Duration |
 |---|---|---|
-| Instagram.ArchitectureTests.DataAccessRules.NoCqlUsesAllowFiltering | Passed | 00:00:00.0383120 |
-| Instagram.ArchitectureTests.DataAccessRules.NoUnboundedCassandraScans | Passed | 00:00:00.0134291 |
-| Instagram.ArchitectureTests.DataAccessRules.SchemaTablesAreDocumentedWithTheirQuery | Passed | 00:00:00.0017021 |
-| Instagram.ArchitectureTests.DependencyRules.ContractsHaveNoInfrastructureDependencies | Passed | 00:00:00.0134085 |
-| Instagram.ArchitectureTests.DependencyRules.DeployablesNeverReferenceEachOther | Passed | 00:00:00.0107082 |
-| Instagram.ArchitectureTests.DependencyRules.EventHandlersLiveInDeployablesNotInSharedLibraries | Passed | 00:00:00.0275358 |
-| Instagram.ArchitectureTests.DependencyRules.EveryIntegrationEventIsAnImmutableRecordWithTypeAttribute | Passed | 00:00:00.0026627 |
-| Instagram.ArchitectureTests.DependencyRules.FeedCoreAlgorithmsArePureDomainLogic | Passed | 00:00:00.1220357 |
-| Instagram.ArchitectureTests.DependencyRules.MediaProcessingLibraryHasNoTransportOrStorageDependencies | Passed | 00:00:00.0133438 |
-| Instagram.ArchitectureTests.SecretHygieneRules.DotEnvIsIgnoredByGit | Passed | 00:00:00.0034421 |
-| Instagram.ArchitectureTests.SecretHygieneRules.EnvExampleContainsOnlyPlaceholders | Passed | 00:00:00.0065165 |
-| Instagram.ArchitectureTests.SecretHygieneRules.NoCommittedSecretsInConfiguration | Passed | 00:00:00.0066566 |
+| Instagram.ArchitectureTests.DataAccessRules.NoCqlUsesAllowFiltering | Passed | 00:00:00.0483740 |
+| Instagram.ArchitectureTests.DataAccessRules.NoUnboundedCassandraScans | Passed | 00:00:00.0214138 |
+| Instagram.ArchitectureTests.DataAccessRules.SchemaTablesAreDocumentedWithTheirQuery | Passed | 00:00:00.0012811 |
+| Instagram.ArchitectureTests.DependencyRules.ContractsHaveNoInfrastructureDependencies | Passed | 00:00:00.0206832 |
+| Instagram.ArchitectureTests.DependencyRules.DeployablesNeverReferenceEachOther | Passed | 00:00:00.0176490 |
+| Instagram.ArchitectureTests.DependencyRules.EventHandlersLiveInDeployablesNotInSharedLibraries | Passed | 00:00:00.0417575 |
+| Instagram.ArchitectureTests.DependencyRules.EveryIntegrationEventIsAnImmutableRecordWithTypeAttribute | Passed | 00:00:00.0044109 |
+| Instagram.ArchitectureTests.DependencyRules.FeedCoreAlgorithmsArePureDomainLogic | Passed | 00:00:00.1831822 |
+| Instagram.ArchitectureTests.DependencyRules.MediaProcessingLibraryHasNoTransportOrStorageDependencies | Passed | 00:00:00.0254453 |
+| Instagram.ArchitectureTests.SecretHygieneRules.DotEnvIsIgnoredByGit | Passed | 00:00:00.0041557 |
+| Instagram.ArchitectureTests.SecretHygieneRules.EnvExampleContainsOnlyPlaceholders | Passed | 00:00:00.0054682 |
+| Instagram.ArchitectureTests.SecretHygieneRules.NoCommittedSecretsInConfiguration | Passed | 00:00:00.0053091 |
 
 </details>
 
@@ -82,25 +91,25 @@ as passed. Distinct tests: 142, all passed.
 
 | Test | Outcome | Duration |
 |---|---|---|
-| Authorization: admin endpoints require the admin role; X-User-Id spoofing is stripped | Passed | 00:00:00.7151701 |
-| Concurrency: 8 simultaneous registrations of one username -> exactly one account | Passed | 00:00:00.4032479 |
-| Content validation: a Windows executable named .jpg is rejected, never published | Passed | 00:00:00.0229930 |
-| Contract: feed page shape, cursor paging, invalid cursor -> 400 (not 500) | Passed | 00:00:00.6422398 |
-| Contract: upload initiate/status shapes; validation errors are RFC 7807 problem details | Passed | 00:00:00.0383434 |
-| Gateway: per-user token bucket returns 429 with Retry-After; security headers present | Passed | 00:00:00.1373536 |
-| JWT: missing, tampered, wrongly signed and expired tokens are rejected | Passed | 00:00:00.0150399 |
-| Request size limits: oversized JSON -> 413; oversized chunk -> 413 | Passed | 00:00:00.0665044 |
-| S01+S02 100 MB video, connection interrupted 4x, resumed without retransmitting confirmed chunks | Passed | 00:00:32.1128054 |
-| S03 same chunk retried concurrently (16 parallel PUTs) | Passed | 00:00:00.1924112 |
-| S04 complete with missing chunks is refused and reports the gaps | Passed | 00:00:00.9153497 |
-| S08 regular author: durable post, follower fan-out, followers see it via push | Passed | 00:00:04.7583770 |
-| S09 celebrity author (50k logical followers): no write fan-out, followers see it via merge-on-read | Passed | 00:00:11.8613500 |
-| S10 push, pull and hybrid strategies all serve a correct feed (latency comparison in benchmarks) | Passed | 00:00:12.3768105 |
-| S12a ranking disabled by configuration -> chronological order | Passed | 00:00:21.9148858 |
-| S16 cold (old) media becomes popular: one origin fetch, then edge hits | Passed | 00:00:01.6502644 |
-| S17 delete post: gone from feeds, API, CDN and origin storage | Passed | 00:00:05.1029716 |
-| S18 another user cannot read, write, complete or cancel an upload session | Passed | 00:00:01.2300133 |
-| S19 private and deleted content vs stale first-page / post / CDN caches | Passed | 00:00:15.6529683 |
+| Authorization: admin endpoints require the admin role; X-User-Id spoofing is stripped | Passed | 00:00:00.8645709 |
+| Concurrency: 8 simultaneous registrations of one username -> exactly one account | Passed | 00:00:00.7204725 |
+| Content validation: a Windows executable named .jpg is rejected, never published | Passed | 00:00:00.0428090 |
+| Contract: feed page shape, cursor paging, invalid cursor -> 400 (not 500) | Passed | 00:00:00.9196680 |
+| Contract: upload initiate/status shapes; validation errors are RFC 7807 problem details | Passed | 00:00:00.0382353 |
+| Gateway: per-user token bucket returns 429 with Retry-After; security headers present | Passed | 00:00:00.2687044 |
+| JWT: missing, tampered, wrongly signed and expired tokens are rejected | Passed | 00:00:00.0311647 |
+| Request size limits: oversized JSON -> 413; oversized chunk -> 413 | Passed | 00:00:00.0831390 |
+| S01+S02 100 MB video, connection interrupted 4x, resumed without retransmitting confirmed chunks | Passed | 00:00:33.7302685 |
+| S03 same chunk retried concurrently (16 parallel PUTs) | Passed | 00:00:00.2087528 |
+| S04 complete with missing chunks is refused and reports the gaps | Passed | 00:00:01.7061214 |
+| S08 regular author: durable post, follower fan-out, followers see it via push | Passed | 00:00:05.1104722 |
+| S09 celebrity author (50k logical followers): no write fan-out, followers see it via merge-on-read | Passed | 00:00:11.9318534 |
+| S10 push, pull and hybrid strategies all serve a correct feed (latency comparison in benchmarks) | Passed | 00:00:13.2195433 |
+| S12a ranking disabled by configuration -> chronological order | Passed | 00:00:21.7786409 |
+| S16 cold (old) media becomes popular: one origin fetch, then edge hits | Passed | 00:00:01.1696653 |
+| S17 delete post: gone from feeds, API, CDN and origin storage | Passed | 00:00:05.2636777 |
+| S18 another user cannot read, write, complete or cancel an upload session | Passed | 00:00:00.8829745 |
+| S19 private and deleted content vs stale first-page / post / CDN caches | Passed | 00:00:15.9820923 |
 
 </details>
 
@@ -108,38 +117,38 @@ as passed. Distinct tests: 142, all passed.
 
 | Test | Outcome | Duration |
 |---|---|---|
-| Instagram.IntegrationTests.CelebrityClassifierStorageTests.CelebrityStateTransitionsAreListedForTheFeedDirectory | Passed | 00:00:00.1203778 |
-| Instagram.IntegrationTests.EngagementTests.ManyUsersLikingConcurrentlyAreAllCounted | Passed | 00:00:00.6094984 |
-| Instagram.IntegrationTests.EngagementTests.SameUserLikingConcurrentlyCountsOnce | Passed | 00:00:00.2841919 |
-| Instagram.IntegrationTests.EngagementTests.UnlikeIsIdempotent | Passed | 00:00:00.0848301 |
-| Instagram.IntegrationTests.FeedStorageTests.DeletedFeedRowDisappears | Passed | 00:00:00.0130847 |
-| Instagram.IntegrationTests.FeedStorageTests.FeedRowsPageNewestFirstAcrossTimeBucketsWithStableCursor | Passed | 00:00:00.0790772 |
-| Instagram.IntegrationTests.MessagingTests.CassandraOutboxRelayDeliversEveryCommittedEvent | Passed | 00:00:03.9120428 |
-| Instagram.IntegrationTests.MessagingTests.DuplicateDeliveriesOfTheSameMessageAreProcessedOnceWithInbox | Passed | 00:00:04.5277535 |
-| Instagram.IntegrationTests.MessagingTests.PoisonMessagesEndInDeadLetterQueueAfterRetriesAndCanBeReplayed | Passed | 00:00:03.6564735 |
-| Instagram.IntegrationTests.MessagingTests.PublishedEventsAreConsumedAtLeastOnce | Passed | 00:00:01.8278393 |
-| Instagram.IntegrationTests.MessagingTests.TransientFailuresAreRetriedWithBackoff | Passed | 00:00:03.6391159 |
-| Instagram.IntegrationTests.RedisOutageTests.CacheDegradesToSourceOfTruthWhenRedisIsDownAndRecovers | Passed | 00:00:06.5444063 |
-| Instagram.IntegrationTests.SocialGraphTests.BlocksAreVisibleFromBothSides | Passed | 00:00:00.0845092 |
-| Instagram.IntegrationTests.SocialGraphTests.FollowWritesBothDirectionsAndOutboxEventAtomically | Passed | 00:00:00.0985574 |
-| Instagram.IntegrationTests.SocialGraphTests.FollowerPagingAcrossBucketsReturnsEveryFollowerExactlyOnce | Passed | 00:00:00.4395517 |
-| Instagram.IntegrationTests.SocialGraphTests.UserProjectionIsIdempotentUnderConcurrentRedelivery | Passed | 00:00:00.1379764 |
-| Instagram.IntegrationTests.TieredCacheTests.ConcurrentMissesAreCoalescedIntoOneLoad | Passed | 00:00:00.3471555 |
-| Instagram.IntegrationTests.TieredCacheTests.InvalidationReachesOtherInstancesL1 | Passed | 00:00:00.8309897 |
-| Instagram.IntegrationTests.TieredCacheTests.NegativeCachingAvoidsRepeatedLookupsForMissingKeys | Passed | 00:00:00.0057945 |
-| Instagram.IntegrationTests.TieredCacheTests.SecondInstanceIsServedFromRedisL2 | Passed | 00:00:00.0174401 |
-| Instagram.IntegrationTests.UploadProtocolTests.CompletionWithMissingChunksIsRefusedWithTheMissingRanges | Passed | 00:00:01.1465019 |
-| Instagram.IntegrationTests.UploadProtocolTests.ConcurrentCompletionAssemblesOnceAndEmitsOneEvent | Passed | 00:00:00.2314439 |
-| Instagram.IntegrationTests.UploadProtocolTests.ConflictingBytesForAnAcceptedChunkAreRejected | Passed | 00:00:00.0261596 |
-| Instagram.IntegrationTests.UploadProtocolTests.CorruptedChunkFailsIntegrityCheck | Passed | 00:00:00.0165903 |
-| Instagram.IntegrationTests.UploadProtocolTests.FinalChecksumMismatchFailsTheUpload | Passed | 00:00:00.0817457 |
-| Instagram.IntegrationTests.UploadProtocolTests.InitiateRejectsDisallowedTypesAndSizes(type: "application/x-msdownload", expected: 415) | Passed | 00:00:00.0011718 |
-| Instagram.IntegrationTests.UploadProtocolTests.InitiateRejectsDisallowedTypesAndSizes(type: "image/jpeg", expected: 413) | Passed | 00:00:00.0244586 |
-| Instagram.IntegrationTests.UploadProtocolTests.InitiateRejectsDisallowedTypesAndSizes(type: "image/svg+xml", expected: 415) | Passed | 00:00:00.0002180 |
-| Instagram.IntegrationTests.UploadProtocolTests.OtherUsersCannotSeeOrWriteASession | Passed | 00:00:00.0224596 |
-| Instagram.IntegrationTests.UploadProtocolTests.OutOfOrderChunksAssembleIntoTheExactOriginal | Passed | 00:00:00.1989006 |
-| Instagram.IntegrationTests.UploadProtocolTests.ResumeReportsOnlyMissingRangesAndNeverNeedsConfirmedChunksAgain | Passed | 00:00:00.5125156 |
-| Instagram.IntegrationTests.UploadProtocolTests.SameChunkRetriedConcurrentlyIsStoredOnce | Passed | 00:00:00.0874072 |
+| Instagram.IntegrationTests.CelebrityClassifierStorageTests.CelebrityStateTransitionsAreListedForTheFeedDirectory | Passed | 00:00:00.1909522 |
+| Instagram.IntegrationTests.EngagementTests.ManyUsersLikingConcurrentlyAreAllCounted | Passed | 00:00:00.7148104 |
+| Instagram.IntegrationTests.EngagementTests.SameUserLikingConcurrentlyCountsOnce | Passed | 00:00:00.2148577 |
+| Instagram.IntegrationTests.EngagementTests.UnlikeIsIdempotent | Passed | 00:00:00.1042633 |
+| Instagram.IntegrationTests.FeedStorageTests.DeletedFeedRowDisappears | Passed | 00:00:00.0180951 |
+| Instagram.IntegrationTests.FeedStorageTests.FeedRowsPageNewestFirstAcrossTimeBucketsWithStableCursor | Passed | 00:00:00.1079946 |
+| Instagram.IntegrationTests.MessagingTests.CassandraOutboxRelayDeliversEveryCommittedEvent | Passed | 00:00:03.9870093 |
+| Instagram.IntegrationTests.MessagingTests.DuplicateDeliveriesOfTheSameMessageAreProcessedOnceWithInbox | Passed | 00:00:04.5294469 |
+| Instagram.IntegrationTests.MessagingTests.PoisonMessagesEndInDeadLetterQueueAfterRetriesAndCanBeReplayed | Passed | 00:00:03.6866830 |
+| Instagram.IntegrationTests.MessagingTests.PublishedEventsAreConsumedAtLeastOnce | Passed | 00:00:01.8142671 |
+| Instagram.IntegrationTests.MessagingTests.TransientFailuresAreRetriedWithBackoff | Passed | 00:00:03.6499348 |
+| Instagram.IntegrationTests.RedisOutageTests.CacheDegradesToSourceOfTruthWhenRedisIsDownAndRecovers | Passed | 00:00:06.5801484 |
+| Instagram.IntegrationTests.SocialGraphTests.BlocksAreVisibleFromBothSides | Passed | 00:00:00.0761585 |
+| Instagram.IntegrationTests.SocialGraphTests.FollowWritesBothDirectionsAndOutboxEventAtomically | Passed | 00:00:00.0749519 |
+| Instagram.IntegrationTests.SocialGraphTests.FollowerPagingAcrossBucketsReturnsEveryFollowerExactlyOnce | Passed | 00:00:00.4593700 |
+| Instagram.IntegrationTests.SocialGraphTests.UserProjectionIsIdempotentUnderConcurrentRedelivery | Passed | 00:00:00.1231706 |
+| Instagram.IntegrationTests.TieredCacheTests.ConcurrentMissesAreCoalescedIntoOneLoad | Passed | 00:00:00.3812161 |
+| Instagram.IntegrationTests.TieredCacheTests.InvalidationReachesOtherInstancesL1 | Passed | 00:00:00.8321001 |
+| Instagram.IntegrationTests.TieredCacheTests.NegativeCachingAvoidsRepeatedLookupsForMissingKeys | Passed | 00:00:00.0069420 |
+| Instagram.IntegrationTests.TieredCacheTests.SecondInstanceIsServedFromRedisL2 | Passed | 00:00:00.0177453 |
+| Instagram.IntegrationTests.UploadProtocolTests.CompletionWithMissingChunksIsRefusedWithTheMissingRanges | Passed | 00:00:01.1044942 |
+| Instagram.IntegrationTests.UploadProtocolTests.ConcurrentCompletionAssemblesOnceAndEmitsOneEvent | Passed | 00:00:00.3417814 |
+| Instagram.IntegrationTests.UploadProtocolTests.ConflictingBytesForAnAcceptedChunkAreRejected | Passed | 00:00:00.0286267 |
+| Instagram.IntegrationTests.UploadProtocolTests.CorruptedChunkFailsIntegrityCheck | Passed | 00:00:00.0189797 |
+| Instagram.IntegrationTests.UploadProtocolTests.FinalChecksumMismatchFailsTheUpload | Passed | 00:00:00.1217481 |
+| Instagram.IntegrationTests.UploadProtocolTests.InitiateRejectsDisallowedTypesAndSizes(type: "application/x-msdownload", expected: 415) | Passed | 00:00:00.0014663 |
+| Instagram.IntegrationTests.UploadProtocolTests.InitiateRejectsDisallowedTypesAndSizes(type: "image/jpeg", expected: 413) | Passed | 00:00:00.0300196 |
+| Instagram.IntegrationTests.UploadProtocolTests.InitiateRejectsDisallowedTypesAndSizes(type: "image/svg+xml", expected: 415) | Passed | 00:00:00.0003138 |
+| Instagram.IntegrationTests.UploadProtocolTests.OtherUsersCannotSeeOrWriteASession | Passed | 00:00:00.0251973 |
+| Instagram.IntegrationTests.UploadProtocolTests.OutOfOrderChunksAssembleIntoTheExactOriginal | Passed | 00:00:00.2752895 |
+| Instagram.IntegrationTests.UploadProtocolTests.ResumeReportsOnlyMissingRangesAndNeverNeedsConfirmedChunksAgain | Passed | 00:00:00.5024878 |
+| Instagram.IntegrationTests.UploadProtocolTests.SameChunkRetriedConcurrentlyIsStoredOnce | Passed | 00:00:00.1588139 |
 
 </details>
 
@@ -147,7 +156,7 @@ as passed. Distinct tests: 142, all passed.
 
 | Test | Outcome | Duration |
 |---|---|---|
-| S14 stop Cassandra nodes in a 3-node RF=3 cluster: LOCAL_QUORUM survives one node, degrades predictably with two | Passed | 00:04:21.7161832 |
+| S14 stop Cassandra nodes in a 3-node RF=3 cluster: LOCAL_QUORUM survives one node, degrades predictably with two | Passed | 00:04:34.4551574 |
 
 </details>
 
@@ -155,91 +164,93 @@ as passed. Distinct tests: 142, all passed.
 
 | Test | Outcome | Duration |
 |---|---|---|
-| S05 upload-api restarted mid-upload: confirmed progress survives, upload completes | Passed | 00:00:07.0839766 |
-| S06 media worker crashes right after the thumbnail step; job is redelivered and resumes from checkpoints | Passed | 00:00:16.5276693 |
-| S07 the same processing event delivered 5x (same and new message ids): no duplicate derivatives, posts or feed rows | Passed | 00:00:08.4074037 |
-| S11 Redis paused: feed, posting and engagement keep working from Cassandra; cache recovers | Passed | 00:01:22.9200649 |
-| S12b ranking service stopped: feed stays available in chronological order and recovers | Passed | 00:00:42.3295040 |
-| S13 RabbitMQ stopped for 30 s: writes are accepted (outbox), events flow after recovery | Passed | 00:01:03.9080214 |
+| S05 upload-api restarted mid-upload: confirmed progress survives, upload completes | Passed | 00:00:08.4464673 |
+| S06 media worker crashes right after the thumbnail step; job is redelivered and resumes from checkpoints | Passed | 00:00:18.0977600 |
+| S07 the same processing event delivered 5x (same and new message ids): no duplicate derivatives, posts or feed rows | Passed | 00:00:09.3476927 |
+| S11 Redis paused: feed, posting and engagement keep working from Cassandra; cache recovers | Passed | 00:01:22.3527504 |
+| S12b ranking service stopped: feed stays available in chronological order and recovers | Passed | 00:00:44.9336965 |
+| S13 RabbitMQ stopped for 30 s: writes are accepted (outbox), events flow after recovery | Passed | 00:01:03.4641914 |
 | S14 stop Cassandra nodes in a 3-node RF=3 cluster: LOCAL_QUORUM survives one node, degrades predictably with two | NotExecuted — opt-in: set IG_E2E_CASSANDRA_CLUSTER=1 (starts a 3-node cluster, ~3 GB RAM, ~5 min bootstrap) | 00:00:00.0010000 |
-| S15 object-storage origin down: CDN serves cached media, uncached fails over / fails fast, uploads rejected cleanly | Passed | 00:00:03.8972407 |
-| S20 simultaneous uploads, feed reads and engagement | Passed | 00:01:18.1630416 |
+| S15 object-storage origin down: CDN serves cached media, uncached fails over / fails fast, uploads rejected cleanly | Passed | 00:00:03.8994496 |
+| S20 simultaneous uploads, feed reads and engagement | Passed | 00:01:18.1993902 |
 
 </details>
 
-<details><summary>unit (70 tests)</summary>
+<details><summary>unit (72 tests)</summary>
 
 | Test | Outcome | Duration |
 |---|---|---|
-| Instagram.UnitTests.BucketTests.DoublingBucketsOnlySplitsExistingBuckets | Passed | 00:00:00.0211395 |
-| Instagram.UnitTests.BucketTests.HashBucketsAreStableAndRoughlyUniform | Passed | 00:00:00.0842645 |
-| Instagram.UnitTests.BucketTests.TimeBucketsGroupDays | Passed | 00:00:00.0004582 |
-| Instagram.UnitTests.BucketTests.TimeUuidsSortByTimeAndRoundTripTimestamp | Passed | 00:00:00.0018960 |
-| Instagram.UnitTests.CachingPrimitiveTests.BackoffGrowsAndIsCapped | Passed | 00:00:00.0006400 |
-| Instagram.UnitTests.CachingPrimitiveTests.SingleFlightCoalescesConcurrentMisses | Passed | 00:00:00.2222158 |
-| Instagram.UnitTests.CachingPrimitiveTests.SingleFlightDoesNotCacheFailures | Passed | 00:00:00.0056767 |
-| Instagram.UnitTests.CachingPrimitiveTests.TtlJitterStaysWithinBoundsAndVaries | Passed | 00:00:00.0117305 |
-| Instagram.UnitTests.CelebrityClassifierTests.FansOutAndPulledFlagsCoverTransitionsWithoutGaps | Passed | 00:00:00.0003909 |
-| Instagram.UnitTests.CelebrityClassifierTests.FollowerBucketsArePowersOfTwoAndCapped(followers: 0, expected: 1) | Passed | 00:00:00.0003612 |
-| Instagram.UnitTests.CelebrityClassifierTests.FollowerBucketsArePowersOfTwoAndCapped(followers: 1000000, expected: 32) | Passed | 00:00:00.0000090 |
-| Instagram.UnitTests.CelebrityClassifierTests.FollowerBucketsArePowersOfTwoAndCapped(followers: 100000000, expected: 2048) | Passed | 00:00:00.0000018 |
-| Instagram.UnitTests.CelebrityClassifierTests.FollowerBucketsArePowersOfTwoAndCapped(followers: 1000000000, expected: 4096) | Passed | 00:00:00.0003494 |
-| Instagram.UnitTests.CelebrityClassifierTests.FollowerBucketsArePowersOfTwoAndCapped(followers: 50000, expected: 1) | Passed | 00:00:00.0000012 |
-| Instagram.UnitTests.CelebrityClassifierTests.FollowerBucketsArePowersOfTwoAndCapped(followers: 50001, expected: 2) | Passed | 00:00:00.0000011 |
-| Instagram.UnitTests.CelebrityClassifierTests.FrequentPosterOverWriteBudgetIsPromotedBelowFollowerThreshold | Passed | 00:00:00.0010062 |
-| Instagram.UnitTests.CelebrityClassifierTests.HysteresisPreventsFlappingBetweenExitAndEnterThresholds | Passed | 00:00:00.0152954 |
-| Instagram.UnitTests.CelebrityClassifierTests.PromotesThroughGracePeriodThenBecomesCelebrity | Passed | 00:00:00.0003178 |
-| Instagram.UnitTests.CelebrityClassifierTests.QueuePressureLowersThresholds | Passed | 00:00:00.0004193 |
-| Instagram.UnitTests.ContentSnifferTests.DeclaredTypeMustMatchDetectedKind | Passed | 00:00:00.0079816 |
-| Instagram.UnitTests.ContentSnifferTests.DetectsByMagicBytes(header: [137, 80, 78, 71, 13, ···], expected: "image/png") | Passed | 00:00:00.0046612 |
-| Instagram.UnitTests.ContentSnifferTests.DetectsByMagicBytes(header: [255, 216, 255, 224, 0, ···], expected: "image/jpeg") | Passed | 00:00:00.0014280 |
-| Instagram.UnitTests.ContentSnifferTests.DetectsMp4ByFtypBox | Passed | 00:00:00.0087506 |
-| Instagram.UnitTests.ContentSnifferTests.RejectsUnknownAndScriptContent | Passed | 00:00:00.0002521 |
-| Instagram.UnitTests.EventSerializerTests.EnvelopeRoundTripsWithTypeVersionAndCorrelation | Passed | 00:00:00.0085928 |
-| Instagram.UnitTests.EventSerializerTests.EveryEventTypeHasUniqueNameAndVersion | Passed | 00:00:00.0064241 |
-| Instagram.UnitTests.EventSerializerTests.ToleratesAdditiveFieldsFromNewerProducers | Passed | 00:00:00.1142414 |
-| Instagram.UnitTests.EventSerializerTests.UnknownTypeOrVersionIsRejectedNotSilentlyDropped | Passed | 00:00:00.0069959 |
-| Instagram.UnitTests.FeedCursorTests.RejectsMalformedOrForeignCursors(value: "") | Passed | 00:00:00.0000105 |
-| Instagram.UnitTests.FeedCursorTests.RejectsMalformedOrForeignCursors(value: "AAAA") | Passed | 00:00:00.0003726 |
-| Instagram.UnitTests.FeedCursorTests.RejectsMalformedOrForeignCursors(value: "AgAAAAAAAAAAAAAAAAAAAAAA") | Passed | 00:00:00.0041291 |
-| Instagram.UnitTests.FeedCursorTests.RejectsMalformedOrForeignCursors(value: "not-base64!!") | Passed | 00:00:00.0000044 |
-| Instagram.UnitTests.FeedCursorTests.RejectsMalformedOrForeignCursors(value: null) | Passed | 00:00:00.0003513 |
-| Instagram.UnitTests.FeedCursorTests.RejectsOversizedInput | Passed | 00:00:00.0000785 |
-| Instagram.UnitTests.FeedCursorTests.RoundTrips | Passed | 00:00:00.0110396 |
-| Instagram.UnitTests.FeedMergerTests.CursorExcludesBoundaryAndNewerItems_NoDuplicatesAcrossPages | Passed | 00:00:00.0182436 |
-| Instagram.UnitTests.FeedMergerTests.DeduplicatesAndPrefersPushOverPull | Passed | 00:00:00.0451005 |
-| Instagram.UnitTests.FeedMergerTests.MergesNewestFirstAndCutsWindow | Passed | 00:00:00.0037171 |
-| Instagram.UnitTests.FeedMergerTests.NewPostsArrivingAtTopDoNotShiftLaterPages | Passed | 00:00:00.0144359 |
-| Instagram.UnitTests.ImagePipelineTests.ExifOrientationIsAppliedToPixels | Passed | 00:00:00.0247327 |
-| Instagram.UnitTests.ImagePipelineTests.ProducesAllVariantsWithoutUpscaling | Passed | 00:00:00.4556670 |
-| Instagram.UnitTests.ImagePipelineTests.ReencodingStripsExifAndGps | Passed | 00:00:00.2377677 |
-| Instagram.UnitTests.ImagePipelineTests.RejectsDecompressionBombsBeforeDecoding | Passed | 00:00:00.0308500 |
-| Instagram.UnitTests.ImagePipelineTests.RejectsNonImages | Passed | 00:00:00.0014698 |
-| Instagram.UnitTests.ImagePipelineTests.SmallOriginalIsNotUpscaledButStillHasDisplayVariant | Passed | 00:00:00.0241862 |
-| Instagram.UnitTests.MediaUrlTests.KeysAreDeterministicAndShardedByIdSuffix | Passed | 00:00:00.0007343 |
-| Instagram.UnitTests.MediaUrlTests.NginxCachePathFollowsLevels12Layout | Passed | 00:00:00.0094968 |
-| Instagram.UnitTests.MediaUrlTests.SignatureChangesWithSecretPathAndExpiry | Passed | 00:00:00.0079444 |
-| Instagram.UnitTests.MediaUrlTests.SignedUrlMatchesNginxSecureLinkAlgorithm | Passed | 00:00:00.0004485 |
-| Instagram.UnitTests.RankingTests.ChronologicalOrdersByTime | Passed | 00:00:00.0197864 |
-| Instagram.UnitTests.RankingTests.RankingIsDeterministic | Passed | 00:00:00.0376701 |
-| Instagram.UnitTests.RankingTests.WeightedDecaysOldContent | Passed | 00:00:00.0002531 |
-| Instagram.UnitTests.RankingTests.WeightedPrefersEngagementAndAffinityAtSimilarAge | Passed | 00:00:00.0079485 |
-| Instagram.UnitTests.RedisCircuitTests.CancellationFromTheMultiplexerFallsBackInsteadOfFailingTheRequest | Passed | 00:00:00.0037034 |
-| Instagram.UnitTests.RedisCircuitTests.ThreeFailuresOpenTheCircuitAndCallsAreSkipped | Passed | 00:00:00.0357819 |
-| Instagram.UnitTests.ScanningTests.CleanImagePasses | Passed | 00:00:00.0399461 |
-| Instagram.UnitTests.ScanningTests.DemoModerationIsLabelledAsNonProduction | Passed | 00:00:00.0066067 |
-| Instagram.UnitTests.ScanningTests.DetectsEicarTestSignature | Passed | 00:00:00.0544307 |
-| Instagram.UnitTests.ScanningTests.DetectsEmbeddedExecutableInsideImage | Passed | 00:00:00.0240867 |
-| Instagram.UnitTests.UploadProtocolTests.EverythingMissingIsOneRange | Passed | 00:00:00.0076628 |
-| Instagram.UnitTests.UploadProtocolTests.MissingRangesAreCompactAndInclusive | Passed | 00:00:00.0093193 |
-| Instagram.UnitTests.UploadProtocolTests.NoMissingRangesWhenComplete | Passed | 00:00:00.0079312 |
-| Instagram.UnitTests.VideoPipelineTests.MasterPlaylistListsRenditionsWithBandwidthAndResolution | Passed | 00:00:00.0273967 |
-| Instagram.UnitTests.VisibilityRulesTests.AuthorSeesOwnPostEvenIfPrivate | Passed | 00:00:00.0000472 |
-| Instagram.UnitTests.VisibilityRulesTests.BlockedRelationshipHides | Passed | 00:00:00.0000999 |
-| Instagram.UnitTests.VisibilityRulesTests.DeletedIsNeverVisible | Passed | 00:00:00.0000509 |
-| Instagram.UnitTests.VisibilityRulesTests.ModeratedIsNeverVisibleEvenToFollowers | Passed | 00:00:00.0006839 |
-| Instagram.UnitTests.VisibilityRulesTests.PrivateAuthorRequiresFollow | Passed | 00:00:00.0000470 |
-| Instagram.UnitTests.VisibilityRulesTests.PublishedPublicFollowedIsVisible | Passed | 00:00:00.0000408 |
-| Instagram.UnitTests.VisibilityRulesTests.StalePushedRowAfterUnfollowIsFiltered | Passed | 00:00:00.0000562 |
+| Instagram.UnitTests.BucketTests.DoublingBucketsOnlySplitsExistingBuckets | Passed | 00:00:00.0169246 |
+| Instagram.UnitTests.BucketTests.HashBucketsAreStableAndRoughlyUniform | Passed | 00:00:00.0718481 |
+| Instagram.UnitTests.BucketTests.TimeBucketsGroupDays | Passed | 00:00:00.0001547 |
+| Instagram.UnitTests.BucketTests.TimeUuidsSortByTimeAndRoundTripTimestamp | Passed | 00:00:00.0013504 |
+| Instagram.UnitTests.CachingPrimitiveTests.BackoffGrowsAndIsCapped | Passed | 00:00:00.0008880 |
+| Instagram.UnitTests.CachingPrimitiveTests.SingleFlightCoalescesConcurrentMisses | Passed | 00:00:00.1680933 |
+| Instagram.UnitTests.CachingPrimitiveTests.SingleFlightDoesNotCacheFailures | Passed | 00:00:00.0120852 |
+| Instagram.UnitTests.CachingPrimitiveTests.TtlJitterStaysWithinBoundsAndVaries | Passed | 00:00:00.0253352 |
+| Instagram.UnitTests.CelebrityClassifierTests.FansOutAndPulledFlagsCoverTransitionsWithoutGaps | Passed | 00:00:00.0045918 |
+| Instagram.UnitTests.CelebrityClassifierTests.FollowerBucketsArePowersOfTwoAndCapped(followers: 0, expected: 1) | Passed | 00:00:00.0030860 |
+| Instagram.UnitTests.CelebrityClassifierTests.FollowerBucketsArePowersOfTwoAndCapped(followers: 1000000, expected: 32) | Passed | 00:00:00.0000151 |
+| Instagram.UnitTests.CelebrityClassifierTests.FollowerBucketsArePowersOfTwoAndCapped(followers: 100000000, expected: 2048) | Passed | 00:00:00.0000027 |
+| Instagram.UnitTests.CelebrityClassifierTests.FollowerBucketsArePowersOfTwoAndCapped(followers: 1000000000, expected: 4096) | Passed | 00:00:00.0005215 |
+| Instagram.UnitTests.CelebrityClassifierTests.FollowerBucketsArePowersOfTwoAndCapped(followers: 50000, expected: 1) | Passed | 00:00:00.0000025 |
+| Instagram.UnitTests.CelebrityClassifierTests.FollowerBucketsArePowersOfTwoAndCapped(followers: 50001, expected: 2) | Passed | 00:00:00.0000023 |
+| Instagram.UnitTests.CelebrityClassifierTests.FrequentPosterOverWriteBudgetIsPromotedBelowFollowerThreshold | Passed | 00:00:00.0008608 |
+| Instagram.UnitTests.CelebrityClassifierTests.HysteresisPreventsFlappingBetweenExitAndEnterThresholds | Passed | 00:00:00.0121346 |
+| Instagram.UnitTests.CelebrityClassifierTests.PromotesThroughGracePeriodThenBecomesCelebrity | Passed | 00:00:00.0013747 |
+| Instagram.UnitTests.CelebrityClassifierTests.QueuePressureLowersThresholds | Passed | 00:00:00.0007318 |
+| Instagram.UnitTests.ContentSnifferTests.DeclaredTypeMustMatchDetectedKind | Passed | 00:00:00.0075793 |
+| Instagram.UnitTests.ContentSnifferTests.DetectsByMagicBytes(header: [137, 80, 78, 71, 13, ···], expected: "image/png") | Passed | 00:00:00.0068491 |
+| Instagram.UnitTests.ContentSnifferTests.DetectsByMagicBytes(header: [255, 216, 255, 224, 0, ···], expected: "image/jpeg") | Passed | 00:00:00.0004619 |
+| Instagram.UnitTests.ContentSnifferTests.DetectsMp4ByFtypBox | Passed | 00:00:00.0087563 |
+| Instagram.UnitTests.ContentSnifferTests.RejectsUnknownAndScriptContent | Passed | 00:00:00.0004768 |
+| Instagram.UnitTests.EventSerializerTests.EnvelopeRoundTripsWithTypeVersionAndCorrelation | Passed | 00:00:00.0077672 |
+| Instagram.UnitTests.EventSerializerTests.EveryEventTypeHasUniqueNameAndVersion | Passed | 00:00:00.0050927 |
+| Instagram.UnitTests.EventSerializerTests.ToleratesAdditiveFieldsFromNewerProducers | Passed | 00:00:00.0400205 |
+| Instagram.UnitTests.EventSerializerTests.UnknownTypeOrVersionIsRejectedNotSilentlyDropped | Passed | 00:00:00.0033480 |
+| Instagram.UnitTests.FeedCursorTests.RejectsMalformedOrForeignCursors(value: "") | Passed | 00:00:00.0000141 |
+| Instagram.UnitTests.FeedCursorTests.RejectsMalformedOrForeignCursors(value: "AAAA") | Passed | 00:00:00.0013925 |
+| Instagram.UnitTests.FeedCursorTests.RejectsMalformedOrForeignCursors(value: "AgAAAAAAAAAAAAAAAAAAAAAA") | Passed | 00:00:00.0060070 |
+| Instagram.UnitTests.FeedCursorTests.RejectsMalformedOrForeignCursors(value: "not-base64!!") | Passed | 00:00:00.0000068 |
+| Instagram.UnitTests.FeedCursorTests.RejectsMalformedOrForeignCursors(value: null) | Passed | 00:00:00.0012947 |
+| Instagram.UnitTests.FeedCursorTests.RejectsOversizedInput | Passed | 00:00:00.0001794 |
+| Instagram.UnitTests.FeedCursorTests.RoundTrips | Passed | 00:00:00.0084854 |
+| Instagram.UnitTests.FeedMergerTests.CursorExcludesBoundaryAndNewerItems_NoDuplicatesAcrossPages | Passed | 00:00:00.0136426 |
+| Instagram.UnitTests.FeedMergerTests.DeduplicatesAndPrefersPushOverPull | Passed | 00:00:00.0449260 |
+| Instagram.UnitTests.FeedMergerTests.MergesNewestFirstAndCutsWindow | Passed | 00:00:00.0026551 |
+| Instagram.UnitTests.FeedMergerTests.NewPostsArrivingAtTopDoNotShiftLaterPages | Passed | 00:00:00.0196855 |
+| Instagram.UnitTests.ImagePipelineTests.ExifOrientationIsAppliedToPixels | Passed | 00:00:00.0212392 |
+| Instagram.UnitTests.ImagePipelineTests.ProducesAllVariantsWithoutUpscaling | Passed | 00:00:00.4436034 |
+| Instagram.UnitTests.ImagePipelineTests.ReencodingStripsExifAndGps | Passed | 00:00:00.2641742 |
+| Instagram.UnitTests.ImagePipelineTests.RejectsDecompressionBombsBeforeDecoding | Passed | 00:00:00.0316754 |
+| Instagram.UnitTests.ImagePipelineTests.RejectsNonImages | Passed | 00:00:00.0022707 |
+| Instagram.UnitTests.ImagePipelineTests.SmallOriginalIsNotUpscaledButStillHasDisplayVariant | Passed | 00:00:00.0323164 |
+| Instagram.UnitTests.MediaUrlTests.KeysAreDeterministicAndShardedByIdSuffix | Passed | 00:00:00.0006588 |
+| Instagram.UnitTests.MediaUrlTests.NginxCachePathFollowsLevels12Layout | Passed | 00:00:00.0064574 |
+| Instagram.UnitTests.MediaUrlTests.SignatureChangesWithSecretPathAndExpiry | Passed | 00:00:00.0093694 |
+| Instagram.UnitTests.MediaUrlTests.SignedUrlMatchesNginxSecureLinkAlgorithm | Passed | 00:00:00.0026384 |
+| Instagram.UnitTests.RankingTests.ChronologicalOrdersByTime | Passed | 00:00:00.0102626 |
+| Instagram.UnitTests.RankingTests.RankingIsDeterministic | Passed | 00:00:00.0329518 |
+| Instagram.UnitTests.RankingTests.WeightedDecaysOldContent | Passed | 00:00:00.0001429 |
+| Instagram.UnitTests.RankingTests.WeightedPrefersEngagementAndAffinityAtSimilarAge | Passed | 00:00:00.0010476 |
+| Instagram.UnitTests.RedisCircuitTests.ConnectionTeardownExceptionsFallBackInsteadOfFailingTheRequest(thrown: System.InvalidOperationException: Reading is not allowed after reader was completed.) | Passed | 00:00:00.0010209 |
+| Instagram.UnitTests.RedisCircuitTests.ConnectionTeardownExceptionsFallBackInsteadOfFailingTheRequest(thrown: System.Threading.Tasks.TaskCanceledException: A task was canceled.) | Passed | 00:00:00.0592464 |
+| Instagram.UnitTests.RedisCircuitTests.ConnectionTeardownExceptionsFallBackInsteadOfFailingTheRequest(thrown: System.TimeoutException: The operation has timed out.) | Passed | 00:00:00.0073164 |
+| Instagram.UnitTests.RedisCircuitTests.ThreeFailuresOpenTheCircuitAndCallsAreSkipped | Passed | 00:00:00.0101334 |
+| Instagram.UnitTests.ScanningTests.CleanImagePasses | Passed | 00:00:00.0467961 |
+| Instagram.UnitTests.ScanningTests.DemoModerationIsLabelledAsNonProduction | Passed | 00:00:00.0092841 |
+| Instagram.UnitTests.ScanningTests.DetectsEicarTestSignature | Passed | 00:00:00.0264566 |
+| Instagram.UnitTests.ScanningTests.DetectsEmbeddedExecutableInsideImage | Passed | 00:00:00.0315852 |
+| Instagram.UnitTests.UploadProtocolTests.EverythingMissingIsOneRange | Passed | 00:00:00.0012015 |
+| Instagram.UnitTests.UploadProtocolTests.MissingRangesAreCompactAndInclusive | Passed | 00:00:00.0041134 |
+| Instagram.UnitTests.UploadProtocolTests.NoMissingRangesWhenComplete | Passed | 00:00:00.0043885 |
+| Instagram.UnitTests.VideoPipelineTests.MasterPlaylistListsRenditionsWithBandwidthAndResolution | Passed | 00:00:00.0064861 |
+| Instagram.UnitTests.VisibilityRulesTests.AuthorSeesOwnPostEvenIfPrivate | Passed | 00:00:00.0000846 |
+| Instagram.UnitTests.VisibilityRulesTests.BlockedRelationshipHides | Passed | 00:00:00.0002314 |
+| Instagram.UnitTests.VisibilityRulesTests.DeletedIsNeverVisible | Passed | 00:00:00.0001077 |
+| Instagram.UnitTests.VisibilityRulesTests.ModeratedIsNeverVisibleEvenToFollowers | Passed | 00:00:00.0007090 |
+| Instagram.UnitTests.VisibilityRulesTests.PrivateAuthorRequiresFollow | Passed | 00:00:00.0001508 |
+| Instagram.UnitTests.VisibilityRulesTests.PublishedPublicFollowedIsVisible | Passed | 00:00:00.0000494 |
+| Instagram.UnitTests.VisibilityRulesTests.StalePushedRowAfterUnfollowIsFiltered | Passed | 00:00:00.0000833 |
 
 </details>

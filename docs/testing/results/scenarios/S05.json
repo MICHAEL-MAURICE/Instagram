@@ -3,12 +3,12 @@
   "title": "Restart the upload service during an active upload",
   "status": "Passed",
   "error": null,
-  "executedAtUtc": "2026-12-12T11:37:48.8488601+00:00",
-  "durationSeconds": 7.1,
+  "executedAtUtc": "2026-12-12T11:55:11.2500376+00:00",
+  "durationSeconds": 8.4,
   "measurements": {
     "totalChunks": 31,
     "confirmedBeforeRestart": 10,
-    "chunkAttemptsRetriedDuringRestart": 4,
+    "chunkAttemptsRetriedDuringRestart": 5,
     "mediaStatus": "Ready"
   },
   "notes": [

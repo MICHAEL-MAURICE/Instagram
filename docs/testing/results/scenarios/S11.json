@@ -3,31 +3,31 @@
   "title": "Disable Redis and measure system behavior",
   "status": "Passed",
   "error": null,
-  "executedAtUtc": "2026-12-12T11:39:11.8002315+00:00",
-  "durationSeconds": 82.9,
+  "executedAtUtc": "2026-12-12T11:56:33.6270932+00:00",
+  "durationSeconds": 82.3,
   "measurements": {
     "baseline": {
       "TargetRps": 200,
-      "OkRps": 200.1,
+      "OkRps": 200,
       "ErrorRate": 0,
-      "p50": 11.17,
-      "p95": 76.8,
-      "p99": 187.9,
+      "p50": 14.89,
+      "p95": 85.63,
+      "p99": 144.13,
       "StatusCodes": {
         "200": 4000
       },
       "diag": {
         "sampled": 800,
-        "cacheHitRatio": 0.4538,
+        "cacheHitRatio": 0.4325,
         "rankingFallbackRatio": 0,
         "degradedRatio": 0,
-        "avgPushCandidates": 10.5,
-        "avgPullCandidates": 18.7,
-        "avgServerTotalMs": 18.08,
-        "avgCandidateMs": 3.61,
+        "avgPushCandidates": 10.9,
+        "avgPullCandidates": 19.2,
+        "avgServerTotalMs": 20,
+        "avgCandidateMs": 3.8,
         "avgCelebrityMergeMs": 0.02,
-        "avgHydrateMs": 4.56,
-        "avgRankMs": 2.9,
+        "avgHydrateMs": 4.66,
+        "avgRankMs": 3.36,
         "strategies": {
           "Hybrid/weighted": 800
         }
@@ -35,30 +35,29 @@
     },
     "redisPaused": {
       "TargetRps": 200,
-      "OkRps": 198.6,
-      "ErrorRate": 0.00717,
-      "p50": 12.49,
-      "p95": 46.05,
-      "p99": 769.02,
+      "OkRps": 200,
+      "ErrorRate": 0,
+      "p50": 15.66,
+      "p95": 43.36,
+      "p99": 103.17,
       "StatusCodes": {
-        "200": 5957,
-        "500": 43
+        "200": 6000
       },
       "diag": {
-        "sampled": 1191,
+        "sampled": 1200,
         "cacheHitRatio": 0,
-        "rankingFallbackRatio": 0.0017,
+        "rankingFallbackRatio": 0.0008,
         "degradedRatio": 1,
         "avgPushCandidates": 35.2,
-        "avgPullCandidates": 32.1,
-        "avgServerTotalMs": 28.52,
-        "avgCandidateMs": 9.86,
-        "avgCelebrityMergeMs": 0.03,
-        "avgHydrateMs": 3.98,
-        "avgRankMs": 1.95,
+        "avgPullCandidates": 31.8,
+        "avgServerTotalMs": 17.35,
+        "avgCandidateMs": 7.56,
+        "avgCelebrityMergeMs": 0.04,
+        "avgHydrateMs": 3.2,
+        "avgRankMs": 1.73,
         "strategies": {
-          "Hybrid/chronological": 2,
-          "Hybrid/weighted": 1189
+          "Hybrid/chronological": 1,
+          "Hybrid/weighted": 1199
         }
       }
     },
@@ -67,30 +66,30 @@
       "redis-unavailable: push feed read from Cassandra"
     ],
     "redisCircuitDuringOutage": "open",
-    "secondsUntilNewPostVisibleWithoutRedis": 3.62,
-    "secondsUntilCircuitClosedAfterUnpause": 2.55,
+    "secondsUntilNewPostVisibleWithoutRedis": 4.66,
+    "secondsUntilCircuitClosedAfterUnpause": 1.54,
     "afterRecovery": {
       "TargetRps": 200,
       "OkRps": 200,
       "ErrorRate": 0,
-      "p50": 11.78,
-      "p95": 30.66,
-      "p99": 44.51,
+      "p50": 12.58,
+      "p95": 36.67,
+      "p99": 54.46,
       "StatusCodes": {
         "200": 4000
       },
       "diag": {
         "sampled": 800,
-        "cacheHitRatio": 0.4262,
+        "cacheHitRatio": 0.4325,
         "rankingFallbackRatio": 0,
         "degradedRatio": 0,
-        "avgPushCandidates": 10.9,
+        "avgPushCandidates": 10.8,
         "avgPullCandidates": 19.2,
-        "avgServerTotalMs": 10.86,
-        "avgCandidateMs": 1.86,
+        "avgServerTotalMs": 12.56,
+        "avgCandidateMs": 2.2,
         "avgCelebrityMergeMs": 0.02,
-        "avgHydrateMs": 2.92,
-        "avgRankMs": 1.99,
+        "avgHydrateMs": 3.4,
+        "avgRankMs": 2.21,
         "strategies": {
           "Hybrid/weighted": 800
         }
