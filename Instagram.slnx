@@ -37,4 +37,7 @@
     <Project Path="tests/Instagram.ResilienceTests/Instagram.ResilienceTests.csproj" />
     <Project Path="tests/Instagram.UnitTests/Instagram.UnitTests.csproj" />
   </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/Instagram.CapacityPlanner/Instagram.CapacityPlanner.csproj" />
+  </Folder>
 </Solution>

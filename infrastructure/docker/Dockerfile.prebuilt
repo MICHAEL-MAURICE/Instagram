@@ -18,6 +18,8 @@ ARG APP_DLL
 ENV APP_DLL=${APP_DLL} ASPNETCORE_HTTP_PORTS=8080 DOTNET_gcServer=1
 WORKDIR /app
 COPY ${PUBLISH_DIR}/ .
+# Pre-create the optional media work volume mount point so a fresh named volume inherits app ownership.
+RUN mkdir -p /var/media-work && chown app:app /var/media-work
 USER app
 EXPOSE 8080
 ENTRYPOINT ["sh", "-c", "exec dotnet /app/$APP_DLL"]

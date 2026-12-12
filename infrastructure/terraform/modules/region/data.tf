@@ -9,7 +9,7 @@ resource "aws_elasticache_parameter_group" "this" {
   family = "redis7"
   parameter {
     name  = "maxmemory-policy"
-    value = "allkeys-lru"   # cache only: bounded growth, evict cold keys
+    value = "allkeys-lru" # cache only: bounded growth, evict cold keys
   }
   parameter {
     name  = "cluster-enabled"
@@ -34,7 +34,7 @@ resource "aws_elasticache_replication_group" "this" {
   kms_key_id                 = aws_kms_key.this.arn
   transit_encryption_enabled = true
   auth_token_update_strategy = "ROTATE"
-  snapshot_retention_limit   = 0   # nothing in Redis is a source of truth
+  snapshot_retention_limit   = 0 # nothing in Redis is a source of truth
   apply_immediately          = false
 }
 
@@ -56,7 +56,7 @@ resource "aws_mq_broker" "this" {
   logs { general = true }
   user {
     username = "instagram"
-    password = random_password.mq.result   # stored in Secrets Manager below; never in source control
+    password = random_password.mq.result # stored in Secrets Manager below; never in source control
   }
 }
 
@@ -72,31 +72,31 @@ resource "aws_db_subnet_group" "this" {
 }
 
 resource "aws_rds_cluster" "pg" {
-  cluster_identifier          = "${var.name}-pg"
-  engine                      = "aurora-postgresql"
-  engine_version              = "16.4"
-  database_name               = "instagram"
-  master_username             = "instagram"
-  manage_master_user_password = true   # Secrets Manager-managed, rotated
-  db_subnet_group_name        = aws_db_subnet_group.this.name
-  vpc_security_group_ids      = [aws_security_group.data.id]
-  storage_encrypted           = true
-  kms_key_id                  = aws_kms_key.this.arn
-  backup_retention_period     = 14
-  preferred_backup_window     = "03:00-04:00"
-  deletion_protection         = true
-  skip_final_snapshot         = false
-  final_snapshot_identifier   = "${var.name}-pg-final"
+  cluster_identifier              = "${var.name}-pg"
+  engine                          = "aurora-postgresql"
+  engine_version                  = "16.4"
+  database_name                   = "instagram"
+  master_username                 = "instagram"
+  manage_master_user_password     = true # Secrets Manager-managed, rotated
+  db_subnet_group_name            = aws_db_subnet_group.this.name
+  vpc_security_group_ids          = [aws_security_group.data.id]
+  storage_encrypted               = true
+  kms_key_id                      = aws_kms_key.this.arn
+  backup_retention_period         = 14
+  preferred_backup_window         = "03:00-04:00"
+  deletion_protection             = true
+  skip_final_snapshot             = false
+  final_snapshot_identifier       = "${var.name}-pg-final"
   enabled_cloudwatch_logs_exports = ["postgresql"]
 }
 
 resource "aws_rds_cluster_instance" "pg" {
-  count              = 2
-  identifier         = "${var.name}-pg-${count.index}"
-  cluster_identifier = aws_rds_cluster.pg.id
-  instance_class     = "db.r7g.xlarge"
-  engine             = aws_rds_cluster.pg.engine
-  engine_version     = aws_rds_cluster.pg.engine_version
+  count                        = 2
+  identifier                   = "${var.name}-pg-${count.index}"
+  cluster_identifier           = aws_rds_cluster.pg.id
+  instance_class               = "db.r7g.xlarge"
+  engine                       = aws_rds_cluster.pg.engine
+  engine_version               = aws_rds_cluster.pg.engine_version
   performance_insights_enabled = true
 }
 
@@ -117,7 +117,7 @@ resource "aws_iam_role" "cassandra" {
 
 resource "aws_iam_role_policy_attachment" "cassandra_ssm" {
   role       = aws_iam_role.cassandra.name
-  policy_arn = "arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore"   # shell access via SSM, no SSH keys
+  policy_arn = "arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore" # shell access via SSM, no SSH keys
 }
 
 resource "aws_iam_instance_profile" "cassandra" {
@@ -133,7 +133,7 @@ resource "aws_launch_template" "cassandra" {
   iam_instance_profile { name = aws_iam_instance_profile.cassandra.name }
   vpc_security_group_ids = [aws_security_group.data.id]
   metadata_options {
-    http_tokens = "required"   # IMDSv2 only
+    http_tokens = "required" # IMDSv2 only
   }
   block_device_mappings {
     device_name = "/dev/xvda"
