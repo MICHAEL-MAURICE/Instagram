@@ -25,6 +25,8 @@ public readonly record struct FeedCursor(Guid BeforePostId)
         cursor = default;
         if (string.IsNullOrWhiteSpace(value) || value.Length > 64) return false;
         Span<byte> buf = stackalloc byte[24];
+        // Untrusted client input: invalid characters must be a clean "bad cursor", never an exception (500).
+        if (!Base64Url.IsValid(value)) return false;
         if (!Base64Url.TryDecodeFromChars(value, buf, out var n) || n != 17 || buf[0] != Version) return false;
         cursor = new FeedCursor(new Guid(buf.Slice(1, 16)));
         return true;

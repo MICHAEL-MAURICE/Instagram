@@ -225,6 +225,9 @@ CREATE TABLE IF NOT EXISTS instagram.likes_by_post (
     PRIMARY KEY ((post_id, bucket), user_id)
 );
 
+-- Q: like/comment counts for a page of posts (SELECT ... WHERE post_id IN ?). Counter table: increments are
+--    not idempotent, so a failed increment after a successful like row is repaired from likes_by_post
+--    (reconciliation_tasks "post-counter-recount").
 CREATE TABLE IF NOT EXISTS instagram.post_counters (
     post_id timeuuid PRIMARY KEY,
     likes counter,
@@ -270,6 +273,7 @@ CREATE TABLE IF NOT EXISTS instagram.stories_by_author (
   AND compaction = {'class':'TimeWindowCompactionStrategy','compaction_window_unit':'HOURS','compaction_window_size':1};
 
 -- ---------------------------------------------------------------- direct messages (extension)
+-- Q: inbox list for a user (SELECT ... WHERE user_id = ?). One row per conversation, upserted on each message.
 CREATE TABLE IF NOT EXISTS instagram.conversations_by_user (
     user_id uuid,
     conversation_id uuid,
@@ -279,6 +283,8 @@ CREATE TABLE IF NOT EXISTS instagram.conversations_by_user (
     PRIMARY KEY (user_id, conversation_id)
 );
 
+-- Q: newest messages of a conversation, paged (WHERE conversation_id = ? AND bucket = ? AND message_id < ?).
+--    Monthly buckets bound partition size for long-lived conversations.
 CREATE TABLE IF NOT EXISTS instagram.messages_by_conversation (
     conversation_id uuid,
     bucket int,
@@ -303,6 +309,7 @@ CREATE TABLE IF NOT EXISTS instagram.outbox_events (
   AND default_time_to_live = 604800
   AND compaction = {'class':'TimeWindowCompactionStrategy','compaction_window_unit':'HOURS','compaction_window_size':6};
 
+-- Q: relay resume point per shard (WHERE relay = ? AND shard = ?).
 CREATE TABLE IF NOT EXISTS instagram.outbox_checkpoints (
     relay text,
     shard int,

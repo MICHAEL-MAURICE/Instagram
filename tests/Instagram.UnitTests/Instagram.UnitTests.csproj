@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Services\Instagram.Feed.Core\Instagram.Feed.Core.csproj" />
+    <ProjectReference Include="..\..\src\BuildingBlocks\Instagram.BuildingBlocks.Cassandra\Instagram.BuildingBlocks.Cassandra.csproj" />
+    <ProjectReference Include="..\..\src\Workers\Instagram.Media.Processing\Instagram.Media.Processing.csproj" />
+    <ProjectReference Include="..\..\src\Services\Instagram.Upload.Api\Instagram.Upload.Api.csproj" />
+    <ProjectReference Include="..\..\src\Workers\Instagram.Maintenance.Worker\Instagram.Maintenance.Worker.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+</Project>

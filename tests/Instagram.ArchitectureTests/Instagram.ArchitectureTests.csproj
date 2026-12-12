@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" PrivateAssets="all" />
+    <PackageReference Include="NetArchTest.Rules" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Gateway\Instagram.Gateway\Instagram.Gateway.csproj" />
+    <ProjectReference Include="..\..\src\Services\Instagram.Identity.Api\Instagram.Identity.Api.csproj" />
+    <ProjectReference Include="..\..\src\Services\Instagram.Upload.Api\Instagram.Upload.Api.csproj" />
+    <ProjectReference Include="..\..\src\Services\Instagram.Social.Api\Instagram.Social.Api.csproj" />
+    <ProjectReference Include="..\..\src\Services\Instagram.Feed.Api\Instagram.Feed.Api.csproj" />
+    <ProjectReference Include="..\..\src\Services\Instagram.Ranking.Grpc\Instagram.Ranking.Grpc.csproj" />
+    <ProjectReference Include="..\..\src\Services\Instagram.Notifications.Api\Instagram.Notifications.Api.csproj" />
+    <ProjectReference Include="..\..\src\Workers\Instagram.FanOut.Worker\Instagram.FanOut.Worker.csproj" />
+    <ProjectReference Include="..\..\src\Workers\Instagram.Media.Worker\Instagram.Media.Worker.csproj" />
+    <ProjectReference Include="..\..\src\Workers\Instagram.Maintenance.Worker\Instagram.Maintenance.Worker.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+</Project>
