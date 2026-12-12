@@ -226,7 +226,7 @@ services:
       Media__ClamAvHost: ${CLAMAV_HOST:-}
       Media__CrashAfterStep: ${MEDIA_CRASH_AFTER_STEP:-}
       Media__WorkDirectory: /tmp/media-work
-    tmpfs: ["/tmp/media-work:size=2g"]
+    tmpfs: ["/tmp/media-work:size=2g,mode=1777"]  # world-writable: the worker runs as the non-root app user
     depends_on: { social-api: { condition: service_healthy }, objectstore: { condition: service_started } }
     healthcheck: *dotnet-health
 

@@ -1,0 +1,15 @@
+# Failure-injection overlay (used by tests/Instagram.ResilienceTests, scenario S06):
+#   docker compose -f docker-compose.yml -f docker-compose.chaos.yml up -d --no-deps media-worker
+# The media worker calls Environment.FailFast right after the named processing step; Docker restarts it
+# (restart: unless-stopped), RabbitMQ redelivers the unacknowledged job, and the worker resumes from its
+# step checkpoints. The work directory is a named volume (not tmpfs) so the "already crashed once"
+# marker survives the restart and the experiment terminates.
+services:
+  media-worker:
+    environment:
+      Media__CrashAfterStep: ${MEDIA_CRASH_AFTER_STEP:-thumb}
+      Media__WorkDirectory: /var/media-work
+    volumes:
+      - media-work:/var/media-work
+volumes:
+  media-work:
