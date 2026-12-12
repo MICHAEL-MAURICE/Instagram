@@ -8,7 +8,7 @@ measured run.
 | Item | Effect |
 |---|---|
 | The "Section 7 Handout Pack" document was not in the environment | The build brief's summary was used as the specification; noted in every top-level document |
-| Creating the private GitHub repository `Instagram-Distributed-System-DotNet` returned HTTP 403 (the session's GitHub access allows only the existing repository) | Delivered on branch `claude/eager-dijkstra-rtx1wi` of the existing repository `michael-maurice/instagram` |
+| Creating the private GitHub repository `Instagram-Distributed-System-DotNet` returned HTTP 403 (access was limited to the existing repository) | Delivered on a working branch of the existing repository `michael-maurice/instagram` |
 | One 4-vCPU / 16 GB VM; no second machine | All load generation shares the host with the system under test; multi-node results are limited to a 3-node Cassandra cluster on the same host |
 | The VM rebooted mid-session (about 09:59 UTC) and ran about 2× slower afterwards | Benchmarks are split into epochs A and B; numbers are compared only within an epoch |
 | No AWS credentials (by design) | Terraform is `fmt`- and `validate`-clean but never planned against a real account or applied |

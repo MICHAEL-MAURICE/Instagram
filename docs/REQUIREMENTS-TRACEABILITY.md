@@ -211,4 +211,4 @@ Status legend:
 | Compose with health checks, volumes, init; profiles (minimal, full, monitoring, multi-node Cassandra, perf, chaos) | `docker-compose*.yml` | Done | — |
 | Terraform AWS (network, hosting, Redis, RabbitMQ, Cassandra, S3, CloudFront, observability, multi-region), validated | `infrastructure/terraform` | Design only (validated) | never applied |
 | README, docs set, 11 Mermaid diagrams, ADRs, component rationale | `README.md`, `docs/` | Done | — |
-| GitHub delivery to a new private repository | — | Blocked | repository creation returned 403; delivered on branch `claude/eager-dijkstra-rtx1wi` of the existing repository |
+| GitHub delivery to a new private repository | — | Blocked | repository creation returned 403; delivered on a working branch of the existing repository |
