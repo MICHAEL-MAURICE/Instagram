@@ -225,6 +225,19 @@ CREATE TABLE IF NOT EXISTS instagram.likes_by_post (
     PRIMARY KEY ((post_id, bucket), user_id)
 );
 
+-- Q: which posts of this feed page has viewer V liked?  SELECT post_id ... WHERE user_id=? AND post_bucket=? AND post_id IN ?
+-- Reverse index of likes_by_post (added after load testing: the per-post point reads were 20 of the ~60
+-- Cassandra reads per feed page). Partition = (viewer, 30-day bucket of the POST's time), so a page of
+-- recent posts touches 1-2 partitions. Size bound: likes a user gives to posts from one 30-day window.
+-- Written after the likes_by_post LWT (the source of truth); a retried like/unlike re-applies it idempotently.
+CREATE TABLE IF NOT EXISTS instagram.likes_by_user (
+    user_id uuid,
+    post_bucket int,
+    post_id timeuuid,
+    liked_at timestamp,
+    PRIMARY KEY ((user_id, post_bucket), post_id)
+) WITH compaction = {'class':'LeveledCompactionStrategy'};
+
 -- Q: like/comment counts for a page of posts (SELECT ... WHERE post_id IN ?). Counter table: increments are
 --    not idempotent, so a failed increment after a successful like row is repaired from likes_by_post
 --    (reconciliation_tasks "post-counter-recount").

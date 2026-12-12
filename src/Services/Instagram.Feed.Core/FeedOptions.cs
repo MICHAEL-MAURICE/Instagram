@@ -39,6 +39,9 @@ public sealed class FeedOptions
     public int RedisFeedTtlHours { get; set; } = 48;
     public int FirstPageCacheSeconds { get; set; } = 15;
     public int RankingTimeoutMs { get; set; } = 150;
+    /// <summary>Consecutive ranking failures before the breaker opens (must exceed a single burst of concurrent timeouts).</summary>
+    public int RankingCircuitFailures { get; set; } = 25;
+    public int RankingCircuitOpenSeconds { get; set; } = 3;
     public bool RankingEnabled { get; set; } = true;
     public string RankingAlgorithm { get; set; } = "weighted";
     /// <summary>Extra windows read when filtering removed most of a page.</summary>
